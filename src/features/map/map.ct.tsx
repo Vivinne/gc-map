@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/experimental-ct-react';
 import { expectAccessible, expectPressFeedback } from '../../../playwright/checks';
 import { andRest, mapReady, marks, streetTiles } from '../../../playwright/map';
-import { BUILDINGS } from '../../data';
+import { BUILDINGS, BY_ID, ERAS, ERA_ORDER } from '../../data';
 import { MapStory } from './map.story';
 
 // five buildings far apart (five countries), and the free part of the map a desktop panel leaves
@@ -453,5 +453,63 @@ test.describe('moving map (moved here from batch 4)', () => {
       for (let i = 0; i < 6; i++) await page.mouse.wheel(0, -120);
     });
     expect(wheelSteps, 'the wheel regroups as it zooms').toBeGreaterThan(0);
+  });
+});
+
+test.describe('basemap and number points (moved here from batch 4)', () => {
+  /** Colour of the drawn map at a point of the page */
+  const pixel = async (page: import('@playwright/test').Page, x: number, y: number) => {
+    const png = (await page.screenshot({ clip: { x, y, width: 1, height: 1 } })).toString('base64');
+    return page.evaluate(async (b64) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${b64}`;
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = c.height = 1;
+      const g = c.getContext('2d')!;
+      g.drawImage(img, 0, 0);
+      const [r, gg, bb] = g.getImageData(0, 0, 1, 1).data;
+      return `#${[r, gg, bb].map((v) => v!.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+    }, png);
+  };
+  // open sea west of Corsica (no land, no markers), at zoom 7
+  const SEA = { lng: 7.6, lat: 41.9, zoom: 7 };
+
+  for (const [tiles, colour, why] of [['slow', '#ECF1F8', 'no street tiles yet: the offline sea'], ['ok', '#D5DBE1', 'street tiles here: their water layer draws the sea, the offline layers step back']] as const)
+    test(`zoom 7, ${why}`, async ({ mount, page }) => {
+      await streetTiles(page, tiles);
+      await mount(<MapStory start={SEA} />);
+      await mapReady(page);
+      await page.waitForTimeout(800);
+      const vw = page.viewportSize()!;
+      expect(await pixel(page, Math.round(vw.width / 2), Math.round(vw.height / 2))).toBe(colour);
+    });
+
+  test('number point ring: each category takes its share of the ring, in the category order', async ({ mount, page }) => {
+    await mount(<MapStory />);
+    await mapReady(page);
+    const rings = await page.evaluate(() =>
+      [...document.querySelectorAll('svg.overlay g.mk.num')].map((g) => {
+        const ids = g.getAttribute('data-key')!.split('~');
+        const parts = [...g.querySelectorAll('path')].map((p) => {
+          const m = p.getAttribute('d')!.match(/M([-\d.]+),([-\d.]+) A[\d.]+,[\d.]+ 0 (\d) 1 ([-\d.]+),([-\d.]+)/)!;
+          const a0 = Math.atan2(Number(m[2]), Number(m[1])), a1 = Math.atan2(Number(m[5]), Number(m[4]));
+          let d = a1 - a0;
+          if (d <= 0) d += Math.PI * 2;
+          return { fill: p.getAttribute('fill')!, share: d / (Math.PI * 2) };
+        });
+        return { ids, parts, single: g.querySelectorAll('path').length === 0 };
+      }),
+    );
+    expect(rings.length).toBeGreaterThan(5);
+    for (const r of rings) {
+      const counts = ERA_ORDER.map((e) => [ERAS[e].color, r.ids.filter((id) => BY_ID.get(id)!.era === e).length] as const).filter(([, n]) => n > 0);
+      if (r.single) {
+        expect(counts.length).toBe(1);
+        continue;
+      }
+      expect(r.parts.map((p) => p.fill)).toEqual(counts.map(([c]) => c));
+      for (let i = 0; i < counts.length; i++) expect(r.parts[i]!.share).toBeCloseTo(counts[i]![1] / r.ids.length, 2);
+    }
   });
 });

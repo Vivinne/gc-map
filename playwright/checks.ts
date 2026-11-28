@@ -46,10 +46,23 @@ export async function expectCleanLayout(root: Locator, opts: { inside?: string }
       if (/…$/.test((e.childNodes.length === 1 && e.firstChild?.nodeType === 3 ? e.textContent : '') ?? '')) out.push(`ends in …: ${name(e)}`);
       if (s.overflowX === 'hidden' && e.scrollWidth > e.clientWidth + 1 && e.children.length === 0) out.push(`text cut: ${name(e)}`);
     }
-    const controls = [...el.querySelectorAll('button, input, a')].filter((e) => (e as HTMLElement).getBoundingClientRect().width > 0) as HTMLElement[];
+    // a control is measured by the part its scrolling list shows: a row scrolled under a title row is hidden there
+    const seen = (e: Element) => {
+      const r = e.getBoundingClientRect();
+      let top = r.top, bottom = r.bottom;
+      for (let p = e.parentElement; p; p = p.parentElement) {
+        if (getComputedStyle(p).overflowY === 'visible') continue;
+        const q = p.getBoundingClientRect();
+        top = Math.max(top, q.top);
+        bottom = Math.min(bottom, q.bottom);
+      }
+      return new DOMRect(r.left, top, r.width, Math.max(0, bottom - top));
+    };
+    const shown = (e: Element) => seen(e).width > 0 && seen(e).height > 0.5;
+    const controls = [...el.querySelectorAll('button, input, a')].filter(shown) as HTMLElement[];
     for (let i = 0; i < controls.length; i++)
       for (let k = i + 1; k < controls.length; k++) {
-        const a = controls[i]!.getBoundingClientRect(), b = controls[k]!.getBoundingClientRect();
+        const a = seen(controls[i]!), b = seen(controls[k]!);
         if (controls[i]!.contains(controls[k]!) || controls[k]!.contains(controls[i]!)) continue;
         const hit = (p: DOMRect, q: DOMRect) => Math.min(p.right, q.right) - Math.max(p.left, q.left) > 0.5 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 0.5;
         const [x, y] = inside && controls[k]!.matches(inside) ? [controls[i]!, controls[k]!] : inside && controls[i]!.matches(inside) ? [controls[k]!, controls[i]!] : [null, null];
