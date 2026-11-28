@@ -129,36 +129,29 @@ for (const device of ['desktop', 'phone'] as const)
           await page.setViewportSize({ width: w, height: h });
         }
       }
-      // known, waiting for the user (gc/restructure-progress.md): T8-1 Category chips cut at 320 px, T8-2 search hint cut,
-      // T8-3 a long list under the phone search box covers the top of the scale bar
-      const known = (x: string) => (w === 320 && /category-plain: inside the panel: .*chip/.test(x)) || /search hint cut/.test(x) || /typing-[a-z]+: panel overlaps scale/.test(x);
-      for (const x of bad.filter(known)) info.annotations.push({ type: 'known', description: x });
-      expect(bad.filter((x) => !known(x))).toEqual([]);
+      expect(bad).toEqual([]);
     });
 
-test('T8-1: at 320 px the Category chips fit their panel', async ({ page, isMobile }) => {
+test('T8-1 (fixed 2026-11-29): at 320 px the Category chips fit their panel', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone');
-  test.fail(true, 'T8-1');
   await page.setViewportSize({ width: 320, height: 568 });
   await fresh(page);
   await act(page, true, 'category');
   await expectCleanLayout(page.locator('main section.panel:not(.leave *)'));
 });
 
-test('T8-3: a long list under the phone search box stops above the scale bar', async ({ page, isMobile }) => {
+test('T8-3 (fixed 2026-11-29): a long list under the phone search box stops above the scale bar', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone');
-  test.fail(true, 'T8-3');
   await page.setViewportSize({ width: 393, height: 660 });
   await fresh(page);
   await act(page, true, 'clickBox');
   await act(page, true, 'type:vil');
   const p = await parts(page);
-  expect(p.panel!.y + p.panel!.h).toBeLessThanOrEqual(p.scale!.y);
+  expect(p.panel!.y + p.panel!.h).toBeLessThanOrEqual(p.scale!.y - 16 + 0.5);
 });
 
-test('T8-2: on a 360 px phone the search hint fits the box', async ({ page, isMobile }) => {
+test('T8-2 (fixed 2026-11-29): on a 360 px phone the search hint fits the box', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone');
-  test.fail(true, 'T8-2');
   await page.setViewportSize({ width: 360, height: 740 });
   await fresh(page);
   const p = await parts(page);

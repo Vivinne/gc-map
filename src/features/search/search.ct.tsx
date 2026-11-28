@@ -1,7 +1,7 @@
 /* F1 search, layer 2: the search box alone (gc/test-modules.md, search). */
 import { expect, test } from '@playwright/experimental-ct-react';
 import { expectAccessible, expectCleanLayout, expectFocusRing, expectPressFeedback } from '../../../playwright/checks';
-import { SEARCH_HINT } from './SearchBox';
+import { PHONE_HINT, SEARCH_HINT } from './SearchBox';
 import { Box } from './search.story';
 
 const noop = () => {};
@@ -10,12 +10,17 @@ test('search box: hint, every letter reported, Enter reported', async ({ mount, 
   const seen: string[] = [];
   const box = await mount(<Box onChange={(t) => seen.push(`type:${t}`)} onSubmit={() => seen.push('enter')} onFocus={() => seen.push('focus')} />);
   const input = page.locator('#root').getByRole('searchbox', { name: 'Search' });
-  await expect(input).toHaveAttribute('placeholder', SEARCH_HINT);
+  await expect(input).toHaveAttribute('placeholder', PHONE_HINT);
   await input.click();
   await page.keyboard.type('vil');
   await page.keyboard.press('Enter');
   // the box holds no text of its own (the owner passes value back), so each key arrives on its own
   expect(seen).toEqual(['focus', 'type:v', 'type:i', 'type:l', 'enter']);
+});
+
+test('search box: the desktop box (the panel top row) keeps the long hint (T8-2)', async ({ mount, page }) => {
+  await mount(<Box docked />);
+  await expect(page.locator('#root').getByRole('searchbox')).toHaveAttribute('placeholder', SEARCH_HINT);
 });
 
 test('search box: a press on the magnifier or the padding puts the cursor in the text', async ({ mount, page }) => {

@@ -56,6 +56,10 @@
   /* the map's source line: its distance from the bottom, and the height it takes */
   --credit-gap: 2px;
   --credit-h: 14px;
+  /* the scale bar's height (label and bar), for what must stay clear of it */
+  --scale-h: 24px;
+  /* the widest Category tag (Neoclassicism and its count) */
+  --chip-min: 150px;
   --index-w: 320px;
   --detail-w: 340px;
   /* desktop: the fixed rail on the left edge (menu, search, category) */

@@ -46,12 +46,12 @@ Site: https://vivinne.github.io/gc-map/ (`/gc-map/atlas/` redirects there). KEEP
 - Desktop: the rail on the left edge (56 px, over the map), top down: Search (magnifier), Category (four squares), the fold button (a list in a rounded frame). Each a 40 px square with a thin frame and rounded corners, its press and lit colours inside the frame; no divider line.
 - Desktop content panel: every non-map part (search box, preview, results, Category, tag list, number point list, card) sits in one panel 16 px right of the rail and 16 px from the top, 380 px wide, as tall as its content up to 16 px above the bottom of the page (user, 2026-11-28). It slides out from behind the rail and back in 200 ms.
 - Desktop search page: the search box is the page's top row, with ＜ and × inside the box; no title. Other pages: ＜ top left (R2), title, × top right.
-- Phone: search box top left, Category button (four squares) to its right. Preview and Category open under the search box; other lists and the card rise from the bottom to half the screen. Sheets: the title area drags, the content scrolls; drag down from half folds to the title, from full back to half; drag up when the content is longer goes full screen up to the search box (title kept). Landscape follows the same rules.
+- Phone: search box top left, Category button (four squares) to its right. Preview and Category open under the search box, a long list stopping 16 px above the scale bar (user, 2026-11-29); other lists and the card rise from the bottom to half the screen. Sheets: the title area drags, the content scrolls; drag down from half folds to the title, from full back to half; drag up when the content is longer goes full screen up to the search box (title kept). Landscape follows the same rules.
 - Zoom + / − bottom right (desktop; the phone pinches). Mouse wheel zooms. Scale bar (KEEP.md): desktop 16 px left of the zoom buttons on their bottom line; phone bottom left, sharing its bottom line with the source line.
 
 ## 5. Search
 
-- Placeholder: `Search architecture, architect, style…`
+- Placeholder: `Search architecture, architect, style…`; on phones (a narrower box) `Building, architect, style`, so it shows whole (user, 2026-11-29).
 - Click the box: Recent shows up to 3 texts and up to 3 buildings, each newest first (user, 2026-11-28). Texts differing only in letter case are one entry (the spelling sent last stays).
 - Typing: results appear at once in the preview (main matches only, up to 30), no highlighting. Enter sends. Empty text: nothing happens. No match: Enter sends nothing and the list shows `No Results`, then a grey line `Try other words, or clear the search with ×.`
 - A preview row opens its card; ＜ returns to the preview with the text kept. Text typed and not sent stays when another screen opens and comes back when the box opens again; a reload keeps it.
@@ -86,7 +86,7 @@ Site: https://vivinne.github.io/gc-map/ (`/gc-map/atlas/` redirects there). KEEP
 
 - Every building row (preview, results, tag list, number point list, recent buildings): category colour strip on the left; line 1 name, bold; line 2 built span · city; line 3 architect · style; thin grey rule between rows. Long text wraps, never ends in `…`. Recent buildings put built span · city beside the name.
 - Number point list title: `XX Architectures`. Results lists with 10 or more buildings are grouped by country.
-- Category page: the 10 style tags laid out as in v1 (KEEP.md).
+- Category page: the 10 style tags laid out as in v1 (KEEP.md); one column on screens too narrow for two (320 px, user, 2026-11-29).
 - Pointing at a row (mouse) rings its marker on the map; a finger rings the last row it touched until it touches something else. The ring never shows by itself.
 - While a list is out, the map names its rows on screen and dims the rest.
 

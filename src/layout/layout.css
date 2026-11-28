@@ -18,7 +18,8 @@
 .panel { border-radius: var(--r-m); overflow: hidden; }
 
 /* ---------- phone ---------- */
-.panel.m.top { top: calc(var(--sz-64) + env(safe-area-inset-top)); left: var(--sz-12); right: var(--sz-12); max-height: calc(100% - var(--sz-64) - var(--sz-12) - var(--credit-h) - env(safe-area-inset-top)); animation: drop-in var(--t-mid) var(--ease); }
+/* a long list stops 16 px above the scale bar (R10, T8-3), which sits 8 px above the bottom edge */
+.panel.m.top { top: calc(var(--sz-64) + env(safe-area-inset-top)); left: var(--sz-12); right: var(--sz-12); max-height: calc(100% - var(--sz-64) - env(safe-area-inset-top) - var(--sz-8) - env(safe-area-inset-bottom) - var(--scale-h) - var(--sz-16)); animation: drop-in var(--t-mid) var(--ease); }
 .panel.m.sheet { left: 0; right: 0; bottom: 0; max-height: 50%; padding-bottom: env(safe-area-inset-bottom); animation: sheet-in var(--t-mid) var(--ease); transition: max-height var(--t-mid) var(--ease), transform var(--t-mid) var(--ease); }
 .panel.m.sheet.full { max-height: calc(100% - var(--sz-64) - env(safe-area-inset-top)); height: calc(100% - var(--sz-64) - env(safe-area-inset-top)); }
 .panel.m.sheet .p-head.drag { position: relative; touch-action: none; cursor: grab; padding-top: var(--sz-14); user-select: none; -webkit-user-select: none; }

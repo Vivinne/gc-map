@@ -23,7 +23,7 @@ Category colours in order: Ancient `#D27F6B`, Medieval `#C2894F`, Renaissance `#
 | Press feedback | each module's style file (`:active` → `translateY(1px)`, background darkens over `--t-fast`) | Every clickable thing |
 | Panel entry / exit | `src/layout/layout.css` keyframes `drawer-in`, `slide-in`, `sheet-in`, `drop-in`, `slide-out`, `out-l`, `out-d`; `src/layout/Leave.tsx` | Panels slide and fade in, slide away on close; nothing else moves |
 | Style colour on the card title (rows 1–2 of the building card) | `.c-top` background = category colour | As now |
-| Style tags layout in the Category list | `.styles` grid (2 columns, 4 px gap), `.chip` 32 px with swatch and count | Same size as the style tags in the v1 filters panel |
+| Style tags layout in the Category list | `.styles` grid (2 columns, 4 px gap; 1 column where a column would be narrower than the widest tag, 320 px phones: user, 2026-11-29), `.chip` 32 px with swatch and count | Same size as the style tags in the v1 filters panel |
 | List ↔ map hover highlight | `onHover` in lists, `hoverId` in `MapView` | Kept as visual feedback |
 | Map failure screen | `MapView` `fallback` (WebGL off): message, Details, building list | As v1; the list uses the new row format |
 | Number point look | `src/features/map/markers/NumberPoint.tsx` (v1 city circle: category ring, count) | |

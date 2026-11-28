@@ -4,6 +4,8 @@ import { forwardRef } from 'react';
 import { Icon } from '../../shared/ui';
 
 export const SEARCH_HINT = 'Search architecture, architect, style…';
+/** The phone box is narrower: a shorter hint that fits it whole, from 320 px wide and with × in the box (T8-2, user 2026-11-29) */
+export const PHONE_HINT = 'Building, architect, style';
 
 interface Props {
   value: string;
@@ -60,7 +62,7 @@ const SearchBox = forwardRef<HTMLInputElement, Props>(function SearchBox({ value
           autoComplete="off"
           spellCheck={false}
           aria-label="Search"
-          placeholder={SEARCH_HINT}
+          placeholder={docked ? SEARCH_HINT : PHONE_HINT}
           value={value}
           onFocus={onFocus}
           onChange={(e) => onChange(e.target.value)}

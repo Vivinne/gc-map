@@ -1,6 +1,6 @@
 /* F2 Category: the 10 style tags as in the v1 filters panel (SPEC R5, KEEP.md). */
 /* ---------- Category: the 10 style tags as in the v1 filters panel ---------- */
-.styles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sz-4); padding: var(--sz-16); }
+.styles { display: grid; /* two columns, one when a column would be narrower than the widest tag (320 px phones, T8-1) */ grid-template-columns: repeat(auto-fit, minmax(max(var(--chip-min), calc((100% - var(--sz-4)) / 2)), 1fr)); gap: var(--sz-4); padding: var(--sz-16); }
 .chip { display: inline-flex; align-items: center; gap: var(--sz-8); height: var(--sz-32); padding: 0 var(--sz-8); font-size: var(--fs-13); font-weight: 600; background: var(--soft); white-space: nowrap; }
 .chip:hover { background: var(--g94); box-shadow: inset 0 0 0 var(--sz-1-5) var(--ink); }
 .chip .sw { width: var(--sz-12); height: var(--sz-12); flex: none; }
