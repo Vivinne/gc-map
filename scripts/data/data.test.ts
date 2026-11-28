@@ -225,6 +225,27 @@ test('build errors: removed, display and style lists naming no building; a bad c
   has(r.errors, /style-split.txt: bad era id notanera/);
 });
 
+test('build errors: data lines with missing or bad fields (entries, extra styles, exams, countries, architects)', () => {
+  const r = buildWith({
+    'data/entries.txt': real('data/entries.txt') + '\nCloaca Maxima\nNo Such Entry | 1500 | text\n',
+    'data/extra-styles.txt': real('data/extra-styles.txt') + '\nCloaca Maxima\nPantheon | notanera\nNo Such Extra | baroque\n',
+    'data/exams.txt': real('data/exams.txt') + '\nCloaca Maxima\nPantheon | 1999\nNo Such Exam | 2016\n',
+    'data/countries.txt': real('data/countries.txt').split('\n').filter((l) => !/^Rome\s*\|/.test(l)).join('\n') + '\n',
+    'data/years-display.txt': real('data/years-display.txt') + '\nNo Such Year | 1500\n',
+    'data/architects.txt': real('data/architects.txt') + '\nNobody\n',
+  });
+  has(r.errors, /entries.txt: duplicate name: Cloaca Maxima/);
+  has(r.errors, /entries.txt: name matches no handout row: No Such Entry/);
+  has(r.errors, /extra-styles.txt: bad era id for Cloaca Maxima/);
+  has(r.errors, /extra-styles.txt: bad era id for Pantheon/);
+  has(r.errors, /extra-styles.txt: name matches no handout row: No Such Extra/);
+  has(r.errors, /exams.txt: bad years for Cloaca Maxima/);
+  has(r.errors, /exams.txt: bad years for Pantheon/);
+  has(r.errors, /exams.txt: name matches no handout row: No Such Exam/);
+  has(r.errors, /years-display.txt: name matches no handout row: No Such Year/);
+  has(r.errors, /countries.txt: no valid country for "Rome"/);
+});
+
 test('build: a missing source file stops the build with its name', () => {
   assert.throws(() => buildWith({ 'data/geo-raw.txt': null as unknown as string }), /Missing file: data\/geo-raw.txt/);
 });
