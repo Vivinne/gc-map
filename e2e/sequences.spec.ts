@@ -75,8 +75,9 @@ async function choose(page: Page, mobile: boolean, rand: () => number, used: Map
 }
 
 /** Plays the given steps from a fresh visit; returns the problems at the last step */
-async function replay(page: Page, mobile: boolean, steps: string[]) {
-  const full = page.viewportSize()!;
+async function replay(page: Page, mobile: boolean, steps: string[], full: { width: number; height: number }) {
+  // starts again at the device's own size: the sequence may have ended turned, or with the keyboard up
+  await page.setViewportSize(full);
   const kb = { up: false, full };
   await fresh(page);
   let last: string[] = [];
@@ -117,7 +118,7 @@ for (const device of ['desktop', 'phone'] as const)
           let short = [...steps];
           for (let d = 0; d < short.length - 1 && d < 25; ) {
             const tryIt = [...short.slice(0, d), ...short.slice(d + 1)];
-            const again = await replay(page, isMobile, tryIt);
+            const again = await replay(page, isMobile, tryIt, full);
             if (again.some((x) => out.includes(x))) short = tryIt;
             else d++;
           }

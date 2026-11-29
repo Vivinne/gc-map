@@ -96,7 +96,11 @@ export async function problems(page: Page, mobile: boolean): Promise<string[]> {
 
 /** Waits for the page to come to rest after a step: the camera has stopped (the marks stay put) and panels are in */
 export async function rest(page: Page) {
-  // a camera move starts shortly after a step (once the panel has its size): give it that time first
+  // a camera move starts shortly after a step, once the panel has its size: wait for the panel's own animation to end
+  // (on a busy machine it can outlast the 250 ms below, and the move then started after this looked still)
+  await page
+    .waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'), null, { timeout: 2000, polling: 50 })
+    .catch(() => {});
   await page.waitForTimeout(250);
   const where = () =>
     page.evaluate(() =>
