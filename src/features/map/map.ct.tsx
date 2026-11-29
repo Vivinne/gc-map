@@ -350,15 +350,22 @@ test.describe('moving map (moved here from batch 4)', () => {
   test('camera time: a jump of 2 zoom levels takes 420 + 150 × 2 = 720 ms (±50 ms); reduced motion: at once', async ({ mount, page }) => {
     await mount(<MapStory />);
     await mapReady(page);
-    const took = await page.evaluate(async () => {
+    // the map ends its move on the first frame drawn after the 720 ms: in this test browser (software drawing, often
+    // under load) one frame can take longer than the 50 ms allowed, so the longest frame gap seen is allowed on top
+    const { took, frame } = await page.evaluate(async () => {
       const v = window.mapTest.map()!.view()!;
       const n = window.mapTest.events.length;
+      let frame = 0, last = 0, on = true;
+      const tick = (t: number) => { if (last) frame = Math.max(frame, t - last); last = t; if (on) requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
       const t0 = performance.now();
       window.mapTest.map()!.moveTo({ ...v, zoom: v.zoom + 2 });
       while (!window.mapTest.events.slice(n).some((e) => e.startsWith('view:'))) await new Promise((r) => setTimeout(r, 5));
-      return performance.now() - t0;
+      on = false;
+      return { took: performance.now() - t0, frame };
     });
-    expect(Math.abs(took - 720)).toBeLessThanOrEqual(50);
+    expect(took, 'not shorter than 720 ms').toBeGreaterThanOrEqual(720 - 50);
+    expect(took, `not longer than 720 ms + 50 ms + one frame (${Math.round(frame)} ms)`).toBeLessThanOrEqual(720 + 50 + frame);
   });
 
   test('reduced motion: the camera jumps at once', async ({ mount, page }) => {
@@ -439,8 +446,10 @@ test.describe('moving map (moved here from batch 4)', () => {
       const fresh = new Set<string>();
       await start();
       for (let i = 0; i < 80; i++) {
-        if (await page.evaluate((k) => window.mapTest.events.slice(k).some((e) => e.startsWith('view:')), n)) break;
-        for (const k of await groups()) if (!before.has(k)) fresh.add(k);
+        // read in one step: whether the zoom has ended, and the number points drawn while it had not
+        const now = await page.evaluate((k) => window.mapTest.events.slice(k).some((e) => e.startsWith('view:')) ? null : [...document.querySelectorAll('svg.overlay g.mk.num')].map((g) => g.getAttribute('data-key')!), n);
+        if (!now) break;
+        for (const k of now) if (!before.has(k)) fresh.add(k);
         await page.waitForTimeout(15);
       }
       return fresh.size;
