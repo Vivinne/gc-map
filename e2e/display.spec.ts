@@ -60,20 +60,20 @@ function watch() {
         low.delete(e);
       }
     }
-    // the map's marks leaving the screen during one camera move and coming back (T11-3): the count of marks in
-    // sight falls below a third of what it just was and climbs back within 1.5 s
+    // the map's marks leaving the screen during one camera move and coming back (T11-3): most of the marks in sight
+    // go out of it, and those same marks are back within 1.5 s (a pan to somewhere else brings other marks: not this)
     const r = innerWidth, b = innerHeight;
-    const marks = [...document.querySelectorAll('svg.overlay .mk.dot, svg.overlay .mk.num')].filter((m) => { const q = m.getBoundingClientRect(); const x = q.x + q.width / 2, y = q.y + q.height / 2; return x > 0 && y > 0 && x < r && y < b; }).length;
+    const marks = new Set([...document.querySelectorAll('svg.overlay .mk.dot, svg.overlay .mk.num')].filter((m) => { const q = m.getBoundingClientRect(); const x = q.x + q.width / 2, y = q.y + q.height / 2; return x > 0 && y > 0 && x < r && y < b; }).map((m) => m.getAttribute('data-key') ?? ''));
     seen.push([now, marks]);
     while (seen.length && now - seen[0]![0] > 1500) seen.shift();
-    const peak = Math.max(...seen.map((v) => v[1]));
-    if (dip === null && peak >= 6 && marks <= peak / 3) dip = { at: now, peak };
+    const before = seen.reduce((a, v) => (v[1].size > a.size ? v[1] : a), new Set<string>());
+    if (dip === null && before.size >= 6 && [...before].filter((k) => marks.has(k)).length <= before.size / 3) dip = { at: now, keys: before };
     if (dip && now - dip.at > 1500) dip = null;
-    if (dip && marks >= dip.peak * 0.7) { w.__blinks.push(`view: marks left the screen for ${Math.round(now - dip.at)} ms (${dip.peak} in sight before)`); dip = null; }
+    if (dip && [...dip.keys].filter((k) => marks.has(k)).length >= dip.keys.size * 0.7) { w.__blinks.push(`view: marks left the screen for ${Math.round(now - dip.at)} ms (${dip.keys.size} in sight before)`); dip = null; }
     requestAnimationFrame(tick);
   };
-  const seen: [number, number][] = [];
-  let dip: { at: number; peak: number } | null = null;
+  const seen: [number, Set<string>][] = [];
+  let dip: { at: number; keys: Set<string> } | null = null;
   requestAnimationFrame(tick);
   new PerformanceObserver((l) => { for (const e of l.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) if (!e.hadRecentInput) w.__shift += e.value; }).observe({ type: 'layout-shift', buffered: true });
 }
@@ -252,10 +252,9 @@ test('display: map names and marks do not blink (T11-1, fixed 2026-11-30)', asyn
   expect(await sweep(page, isMobile, NAME_BLINK)).toEqual([]);
 });
 
-// T11-3 (2026-11-30): some long camera moves (for example \uff1c from a card back to a number point's list) swing the
-// buildings off the screen and back. The old version does the same. Expected to fail until it is fixed.
-test('display: a camera move keeps the buildings in sight (T11-3, not fixed yet)', async ({ page, isMobile }) => {
-  test.fail(true, 'T11-3: long camera moves swing the buildings off the screen and back (old version too)');
+// T11-3 (fixed 2026-11-30, user): some long camera moves (for example \uff1c from a card back to a number point's list)
+// swung the buildings off the screen and back (the old version too). Long moves now take the fly path.
+test('display: a camera move keeps the buildings in sight (T11-3, fixed 2026-11-30)', async ({ page, isMobile }) => {
   test.setTimeout(240_000);
   expect(await sweep(page, isMobile, VIEW_LEAVES)).toEqual([]);
 });

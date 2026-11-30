@@ -24,6 +24,17 @@ const EASE_LONG = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 /
 const LONG_FROM = 1.5;
 const camMs = (dz: number) => Math.min(1600, MAP_MS + 150 * Math.abs(dz));
 const camEase = (dz: number) => (Math.abs(dz) >= LONG_FROM ? EASE_LONG : EASE);
+/**
+ * A camera move (T11-3, user 2026-11-30). A long one (zoom change of LONG_FROM or more) zooms out and moves at the
+ * same time along MapLibre's fly path, which keeps both where it starts and where it ends in sight; a plain ease
+ * moved the centre in a straight line while the zoom was still near its start, so the buildings swung off the
+ * screen and back. Same target, length and easing either way.
+ */
+function glide(map: MlMap, o: { center: [number, number]; zoom: number; offset?: [number, number]; duration: number; easing: (t: number) => number }) {
+  const dz = Math.abs(o.zoom - map.getZoom());
+  if (dz >= LONG_FROM && o.duration > 0) map.flyTo({ ...o, essential: false });
+  else map.easeTo(o);
+}
 export const EUROPE: [[number, number], [number, number]] = [[-9.5, 36.5], [24.5, 57.5]];
 /** Space kept round the buildings when the map frames them */
 export const FRAME = 40;
@@ -134,7 +145,7 @@ export function cameraApi(mapRef: MutableRefObject<MlMap | null>, deps: CameraDe
       if (!map || !t) return;
       const p = room(map).p;
       const dz = t.zoom - map.getZoom();
-      map.easeTo({
+      glide(map, {
         center: t.center,
         zoom: t.zoom,
         offset: [(p.left - p.right) / 2, (p.top - p.bottom) / 2],
@@ -172,7 +183,7 @@ export function cameraApi(mapRef: MutableRefObject<MlMap | null>, deps: CameraDe
       const to = Math.min(MAX_ZOOM, zoom + (near > 0 ? Math.log2(HALO_CLEAR / near) + 0.15 : MAX_ZOOM));
       const p = room(map).p;
       // offset, not padding: map padding would stay on the map and shift every saved centre after it
-      map.easeTo({
+      glide(map, {
         center: [b.lng, b.lat],
         zoom: to,
         offset: [(p.left - p.right) / 2, (p.top - p.bottom) / 2],
@@ -197,7 +208,7 @@ export function cameraApi(mapRef: MutableRefObject<MlMap | null>, deps: CameraDe
       const fit = map.cameraForBounds(b, { padding: fpad });
       const to = Math.min(splitAt, fit?.zoom ?? SPLIT_MAX, SPLIT_MAX);
       const dz = to - zoom;
-      map.easeTo({
+      glide(map, {
         center: boundsCenter(b),
         zoom: to,
         offset: [(p.left - p.right) / 2, (p.top - p.bottom) / 2],
@@ -224,7 +235,7 @@ export function cameraApi(mapRef: MutableRefObject<MlMap | null>, deps: CameraDe
       const map = mapRef.current;
       if (!map) return;
       const dz = v.zoom - map.getZoom();
-      map.easeTo({ center: [v.lng, v.lat], zoom: v.zoom, duration: motion(camMs(dz)), easing: camEase(dz) });
+      glide(map, { center: [v.lng, v.lat], zoom: v.zoom, duration: motion(camMs(dz)), easing: camEase(dz) });
     },
     view: () => {
       const m = mapRef.current;
