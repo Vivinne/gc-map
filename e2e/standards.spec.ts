@@ -150,9 +150,12 @@ test('phone sheet: a press on the handle reaches every height, without dragging 
     await page.touchscreen.tap(b.x + b.width / 2, b.y + 6);
     await page.waitForTimeout(500);
   };
+  // half, full, folded, half again (T11-2, user 2026-11-30)
   expect(await state()).toBe('half');
   await tap();
   expect(await state()).toBe('full');
+  await tap();
+  expect(await state()).toBe('fold');
   await tap();
   expect(await state()).toBe('half');
 });
