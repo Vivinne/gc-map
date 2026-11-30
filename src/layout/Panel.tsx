@@ -125,11 +125,13 @@ const Panel = forwardRef<HTMLElement, Props>(function Panel({ mobile, place, lab
   };
   const onUp = (e: React.PointerEvent) => {
     if (drag.current?.id !== e.pointerId) return;
+    const moved = Math.abs(e.clientY - drag.current.y);
     drag.current = null;
     const d = dyRef.current;
     setDy(0);
-    // a mouse release after a drag also fires a click: that click must not reopen the sheet it just folded
-    dragged.current = Math.abs(d) > 4;
+    // a release after a drag also fires a click: that click is not a press on the title area (it must not change the
+    // height again), also when the drag itself could not move the sheet (short content dragged up)
+    dragged.current = moved > 4;
     if (d > DRAG) setState((s) => (s === 'full' ? 'half' : 'fold'));
     else if (d < -DRAG) {
       setState((s) => (s === 'fold' ? 'half' : canGrow() ? 'full' : s));

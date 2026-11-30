@@ -21,6 +21,8 @@ const BASELINE = 0.25;
 const SEL_HALO = 18;
 /** Space kept between a map name and the map's controls */
 const UI_GAP = 4;
+/** How long the map and its room stay still before the names are placed afresh (T11-1) */
+export const NAMES_SETTLE_MS = 250;
 /** A finger's touch circle around each single marker on phones */
 const HIT_R = 20;
 
@@ -101,6 +103,14 @@ export interface GroupKeep {
   zooming: boolean;
   /** Ids of each group's buildings, from the last grouping made while the map was not zooming */
   last: string[][] | null;
+  /**
+   * While the map moves (any drag, zoom or camera move), the names shown when it began stay as they are and only
+   * follow their marks: none is added or taken away until the map stops (T11-1, user 2026-11-30: re-placing names at
+   * every frame made them vanish and come back, a blink). The open building's name is placed as always
+   */
+  moving?: boolean;
+  /** The names shown at the last stop: building id → side of its mark (1 right, −1 left) */
+  names?: Map<string, 1 | -1> | null;
 }
 
 export function renderOverlay({ map, layer, buildings, padding, selected, hot, seenIds, named, compact, act, onSelect, onGroup, keep }: OverlayArgs): ReactNode {
@@ -204,7 +214,8 @@ export function renderOverlay({ map, layer, buildings, padding, selected, hot, s
   // The open building's name is placed first and always shows: right of its mark, else left, else under,
   // else over; when every place is taken it still goes on the roomier side (over other markers, kept on the
   // map). A long name takes two lines; only when the map is too narrow for the two lines does the second end in …
-  if (sp && inView(sp.x, sp.y)) {
+  // (while the map moves it is kept also out of sight, so it is not taken away and put back: T11-1)
+  if (sp && (inView(sp.x, sp.y) || keep?.moving)) {
     taken.push([sp.x - SEL_HALO, sp.y - SEL_HALO, sp.x + SEL_HALO, sp.y + SEL_HALO]);
     const gap = SEL_HALO + 3;
     let lines = labelLines(selected!.name);
@@ -248,17 +259,23 @@ export function renderOverlay({ map, layer, buildings, padding, selected, hot, s
   }
   // (the open building's name is placed above) then the rows on screen in the list, then the rest in list order
   const rank = (b: Building) => (seen?.has(b.id) ? 1 : 2);
-  for (const { b, x, y } of [...singles].filter((d) => named(d.b) && d.b.id !== selected?.id).sort((p, q) => rank(p.b) - rank(q.b))) {
+  // while the map moves: the names of the last stop, on the same side, wherever their marks are now (T11-1)
+  const frozen = keep?.moving && keep.names ? keep.names : null;
+  const shown = new Map<string, 1 | -1>();
+  // held names follow their buildings wherever they go, also out of sight and back, so none is taken away and put back
+  const heldAt = frozen ? placed.filter((p) => frozen.has(p.item.id) && !(selGroup?.items.includes(p.item))).map((p) => ({ b: p.item, x: p.x, y: p.y })) : null;
+  for (const { b, x, y } of (heldAt ?? [...singles].filter((d) => named(d.b))).filter((d) => d.b.id !== selected?.id).sort((p, q) => rank(p.b) - rank(q.b))) {
     const lines = labelLines(b.name);
     const { w, h, line, boxH } = linesSize(lines, false, layer, LABEL_BOX_H);
     const half = boxH / 2;
     // right of the dot, else left; a name (one or two lines) that would cover a marker or another name, run under a panel or leave the map is not drawn
     const gap = DOT_R + 4;
-    for (const side of [1, -1] as const) {
+    for (const side of frozen ? [frozen.get(b.id)!] : ([1, -1] as const)) {
       const x0 = side === 1 ? x + gap : x - gap - w;
       const box: [number, number, number, number] = [x0, y - half, x0 + w, y + half];
-      if (box[0] < padding.left + 4 || box[2] > W - padding.right - 4 || box[1] < padding.top || box[3] > H - padding.bottom || taken.some((t) => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) continue;
+      if (!frozen && (box[0] < padding.left + 4 || box[2] > W - padding.right - 4 || box[1] < padding.top || box[3] > H - padding.bottom || taken.some((t) => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1]))) continue;
       taken.push(box);
+      shown.set(b.id, side);
       // A name is part of its marker: pointing at it rings the dot, clicking it opens the card (both lines)
       labels.push(
         <g key={`l-${b.id}`} className={`mk name${hotSet.has(b.id) ? ' hot' : ''}${seen && !seen.has(b.id) ? ' dim' : ''}`} {...act(b.id, () => onSelect(b.id))}>
@@ -269,6 +286,7 @@ export function renderOverlay({ map, layer, buildings, padding, selected, hot, s
       break;
     }
   }
+  if (keep && !keep.moving) keep.names = shown;
   // The open building is always marked (when merged, its number point carries the mark, above)
   if (selected) {
     const { x, y } = proj(selected.lng, selected.lat);

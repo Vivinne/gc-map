@@ -11,7 +11,7 @@ import { Icon } from '../../shared/ui';
 import ScaleBar, { scaleFor } from './extras/ScaleBar';
 import { EASE, EUROPE, MAX_ZOOM, cameraApi, type MapHandle, type Padding } from './camera/camera';
 import { flatView, type ViewLike } from './flatView';
-import { renderOverlay, type Act, type Click, type GroupKeep } from './markers/overlay';
+import { NAMES_SETTLE_MS, renderOverlay, type Act, type Click, type GroupKeep } from './markers/overlay';
 
 /* M8 map: the MapLibre map, its events, the scale bar, zoom buttons and the tile notice.
    Camera moves: map/camera.ts · markers and names: map/overlay.tsx · basemap style: map/style.ts */
@@ -236,7 +236,12 @@ const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref) {
       groupKeep.current.zooming = false;
       redraw();
     });
-    map.on('movestart', () => setPinHover(''));
+    // names stay as they are while the map moves and are placed afresh once it has stopped (T11-1, user 2026-11-30)
+    map.on('movestart', () => {
+      setPinHover('');
+      holdNames();
+    });
+    map.on('moveend', releaseNames);
     map.on('resize', redraw);
     map.on('load', redraw);
     map.on('moveend', () => {
@@ -306,7 +311,29 @@ const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref) {
   const named = (b: Building) => namesOn || b.exams.length > 0 || b.id === selected?.id;
   // Buildings drawn as markers at this moment (focus() checks whether the open one is merged)
   /** Number point groups kept through a zoom (map/overlay.tsx GroupKeep) */
-  const groupKeep = useRef<GroupKeep>({ zooming: false, last: null });
+  const groupKeep = useRef<GroupKeep>({ zooming: false, last: null, moving: false, names: null });
+  // T11-1: names are held from a move's start (or a panel's change of the map room) until all has been still for
+  // NAMES_SETTLE_MS, so one move straight after another, or a panel sliding, does not take names away and bring them back
+  const settle = useRef(0);
+  const holdNames = () => {
+    groupKeep.current.moving = true;
+    window.clearTimeout(settle.current);
+  };
+  const releaseNames = () => {
+    window.clearTimeout(settle.current);
+    settle.current = window.setTimeout(() => {
+      groupKeep.current.moving = false;
+      setFrame((f) => f + 1);
+    }, NAMES_SETTLE_MS);
+  };
+  const roomKey = `${padding.top},${padding.right},${padding.bottom},${padding.left}`;
+  const lastRoom = useRef(roomKey);
+  if (lastRoom.current !== roomKey) {
+    lastRoom.current = roomKey;
+    holdNames();
+    releaseNames();
+  }
+  useEffect(() => () => window.clearTimeout(settle.current), []);
   const markersShown = useRef<Building[]>([]);
   markersShown.current = buildings;
 

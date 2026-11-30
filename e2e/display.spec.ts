@@ -60,8 +60,20 @@ function watch() {
         low.delete(e);
       }
     }
+    // the map's marks leaving the screen during one camera move and coming back (T11-3): the count of marks in
+    // sight falls below a third of what it just was and climbs back within 1.5 s
+    const r = innerWidth, b = innerHeight;
+    const marks = [...document.querySelectorAll('svg.overlay .mk.dot, svg.overlay .mk.num')].filter((m) => { const q = m.getBoundingClientRect(); const x = q.x + q.width / 2, y = q.y + q.height / 2; return x > 0 && y > 0 && x < r && y < b; }).length;
+    seen.push([now, marks]);
+    while (seen.length && now - seen[0]![0] > 1500) seen.shift();
+    const peak = Math.max(...seen.map((v) => v[1]));
+    if (dip === null && peak >= 6 && marks <= peak / 3) dip = { at: now, peak };
+    if (dip && now - dip.at > 1500) dip = null;
+    if (dip && marks >= dip.peak * 0.7) { w.__blinks.push(`view: marks left the screen for ${Math.round(now - dip.at)} ms (${dip.peak} in sight before)`); dip = null; }
     requestAnimationFrame(tick);
   };
+  const seen: [number, number][] = [];
+  let dip: { at: number; peak: number } | null = null;
   requestAnimationFrame(tick);
   new PerformanceObserver((l) => { for (const e of l.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) if (!e.hadRecentInput) w.__shift += e.value; }).observe({ type: 'layout-shift', buffered: true });
 }
@@ -131,8 +143,10 @@ async function wrong(page: Page, mobile: boolean) {
   return out;
 }
 
-/** Map names and marks taken away and put back while the map moves or a panel opens: known, in the old version too (T11-1) */
+/** Map names and marks: checked on their own, over every kind of use in one go (T11-1) */
 const NAME_BLINK = /^(name|mark) /;
+/** The marks leaving the screen during a camera move and coming back: known, in the old version too (T11-3) */
+const VIEW_LEAVES = /^view: /;
 
 interface Use { name: string; phone?: boolean; desktop?: boolean; setup?: string[]; run: (p: Page, mobile: boolean) => Promise<void> }
 const USES: Use[] = [
@@ -173,7 +187,7 @@ for (const u of USES)
     const viewer = await browser.newPage();
     const flash = await flashes(viewer, got);
     await viewer.close();
-    expect.soft(seen.blinks.filter((b) => !NAME_BLINK.test(b)), 'blinks').toEqual([]);
+    expect.soft(seen.blinks.filter((b) => !NAME_BLINK.test(b) && !VIEW_LEAVES.test(b)), 'blinks').toEqual([]);
     expect.soft(flash, 'flashes').toEqual([]);
     expect.soft(seen.shift, 'layout shift').toBeLessThanOrEqual(0.01);
     expect.soft(await wrong(page, isMobile), 'wrong on screen').toEqual([]);
@@ -210,17 +224,15 @@ test('display: the loading screen hands over to the app with nothing moved or bl
   const viewer = await browser.newPage();
   const flash = await flashes(viewer, got);
   await viewer.close();
-  expect.soft(seen.blinks.filter((b) => !NAME_BLINK.test(b)), 'blinks').toEqual([]);
+  expect.soft(seen.blinks.filter((b) => !NAME_BLINK.test(b) && !VIEW_LEAVES.test(b)), 'blinks').toEqual([]);
   expect.soft(flash, 'flashes').toEqual([]);
   expect.soft(seen.shift, 'layout shift').toBeLessThanOrEqual(0.01);
   expect(await wrong(page, isMobile)).toEqual([]);
 });
 
-// T11-1 (2026-11-30): while the map moves or a panel opens, a map name can vanish for 15-250 ms and come back (the old
-// version does the same). Expected to fail until it is fixed; then this line turns red and the expectation is removed.
-test('display: map names and marks do not blink (T11-1, not fixed yet)', async ({ page, isMobile }) => {
-  test.fail(true, 'T11-1: map names blink while the map moves (old version too)');
-  test.setTimeout(240_000);
+// T11-1 (fixed 2026-11-30, user): while the map moves or a panel opens, a map name vanished for 15-250 ms and came back
+// (the old version did too). Names now stay as they are while the map moves and are placed afresh when it stops.
+async function sweep(page: Page, isMobile: boolean, kind: RegExp) {
   await page.addInitScript(watch);
   await fresh(page);
   const blinks: string[] = [];
@@ -230,7 +242,20 @@ test('display: map names and marks do not blink (T11-1, not fixed yet)', async (
     await page.evaluate(() => ((window as unknown as { __blinks: string[] }).__blinks = []));
     await u.run(page, isMobile);
     await page.waitForTimeout(600);
-    blinks.push(...(await page.evaluate(() => (window as unknown as { __blinks: string[] }).__blinks)).filter((b) => NAME_BLINK.test(b)).map((b) => `${u.name}: ${b}`));
+    blinks.push(...(await page.evaluate(() => (window as unknown as { __blinks: string[] }).__blinks)).filter((b) => kind.test(b)).map((b) => `${u.name}: ${b}`));
   }
-  expect(blinks).toEqual([]);
+  return blinks;
+}
+
+test('display: map names and marks do not blink (T11-1, fixed 2026-11-30)', async ({ page, isMobile }) => {
+  test.setTimeout(240_000);
+  expect(await sweep(page, isMobile, NAME_BLINK)).toEqual([]);
+});
+
+// T11-3 (2026-11-30): some long camera moves (for example \uff1c from a card back to a number point's list) swing the
+// buildings off the screen and back. The old version does the same. Expected to fail until it is fixed.
+test('display: a camera move keeps the buildings in sight (T11-3, not fixed yet)', async ({ page, isMobile }) => {
+  test.fail(true, 'T11-3: long camera moves swing the buildings off the screen and back (old version too)');
+  test.setTimeout(240_000);
+  expect(await sweep(page, isMobile, VIEW_LEAVES)).toEqual([]);
 });
