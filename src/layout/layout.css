@@ -5,10 +5,10 @@
 /* a panel takes the focus when the row that opened it goes (A4); its own buttons show the focus */
 .panel:focus { outline: none; }
 .panel { position: absolute; z-index: 6; background: var(--paper); display: flex; flex-direction: column; box-shadow: 0 0 0 var(--sz-1) var(--rule), 0 var(--sz-6) var(--sz-20) var(--shade-8); }
-.panel.d { top: var(--sz-16); left: calc(var(--rail-w) + var(--sz-16)); width: calc(var(--detail-w) + var(--sz-40)); max-height: calc(100% - var(--sz-32)); animation: drawer-in var(--t-mid) var(--ease); }
+.panel.d { top: var(--sz-16); left: calc(var(--rail-w) + var(--sz-16)); width: calc(var(--detail-w) + var(--sz-40)); max-height: calc(100% - var(--sz-32)); animation: drawer-in var(--t-mid) var(--ease) backwards; }
 /* desktop: opened from the rail or the map, the panel slides out from behind the rail (App's .dock wrapper gets .slide-in) */
 .dock { display: contents; }
-.dock.slide-in > .panel.d { animation: slide-in var(--t-slide) var(--ease); }
+.dock.slide-in > .panel.d { animation: slide-in var(--t-slide) var(--ease) backwards; }
 @keyframes slide-in { from { transform: translateX(calc(-100% - var(--sz-16))); } to { transform: none; } }
 .p-head { flex: none; }
 .p-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
@@ -19,8 +19,8 @@
 
 /* ---------- phone ---------- */
 /* a long list stops 16 px above the scale bar (R10, T8-3), which sits 8 px above the bottom edge */
-.panel.m.top { top: calc(var(--sz-64) + env(safe-area-inset-top)); left: var(--sz-12); right: var(--sz-12); max-height: calc(100% - var(--sz-64) - env(safe-area-inset-top) - var(--sz-8) - env(safe-area-inset-bottom) - var(--scale-h) - var(--sz-16)); animation: drop-in var(--t-mid) var(--ease); }
-.panel.m.sheet { left: 0; right: 0; bottom: 0; max-height: 50%; padding-bottom: env(safe-area-inset-bottom); animation: sheet-in var(--t-mid) var(--ease); transition: max-height var(--t-mid) var(--ease), transform var(--t-mid) var(--ease); }
+.panel.m.top { top: calc(var(--sz-64) + env(safe-area-inset-top)); left: var(--sz-12); right: var(--sz-12); max-height: calc(100% - var(--sz-64) - env(safe-area-inset-top) - var(--sz-8) - env(safe-area-inset-bottom) - var(--scale-h) - var(--sz-16)); animation: drop-in var(--t-mid) var(--ease) backwards; }
+.panel.m.sheet { left: 0; right: 0; bottom: 0; max-height: 50%; padding-bottom: env(safe-area-inset-bottom); animation: sheet-in var(--t-mid) var(--ease) backwards; transition: max-height var(--t-mid) var(--ease), transform var(--t-mid) var(--ease); }
 .panel.m.sheet.full { max-height: calc(100% - var(--sz-64) - env(safe-area-inset-top)); height: calc(100% - var(--sz-64) - env(safe-area-inset-top)); }
 .panel.m.sheet .p-head.drag { position: relative; touch-action: none; cursor: grab; padding-top: var(--sz-14); user-select: none; -webkit-user-select: none; }
 .panel.m.sheet .grab { position: absolute; top: var(--sz-5); left: 50%; width: var(--sz-40); height: var(--sz-4); margin-left: calc(-1 * var(--sz-20)); background: var(--g84); }
