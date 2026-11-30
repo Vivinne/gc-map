@@ -5,9 +5,9 @@
  */
 /** Colour of each style category ("Earth to sky": warm for the oldest styles, cool for the newest) */
 export const ERA_COLORS = {
-  ancient: '#D27F6B',
-  medieval: '#C2894F',
-  renaissance: '#A6943C',
+  ancient: '#D07863',
+  medieval: '#BF8347',
+  renaissance: '#A18F3A',
   mannerism: '#799C51',
   baroque: '#4B9C75',
   neoclassicism: '#1B9794',
@@ -46,3 +46,5 @@ export const ZOOM_BTN = 32;
 export const CONTROL_H = 32;
 /** Height of a list row */
 export const ROW_H = 40;
+/** Phones and other touch screens: the smallest area a finger press reaches (Apple HIG 44 pt, WCAG 2.5.5 44 px; user, 2026-11-30) */
+export const TOUCH_TARGET = 44;

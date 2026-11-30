@@ -3,9 +3,10 @@
 import dynamic from 'next/dynamic';
 import { useFreshVersion } from './fresh';
 import Guard from './Guard';
+import Boot from './Boot';
 
 // The map needs the browser (WebGL, window), so the whole app renders on the client only
-const App = dynamic(() => import('../shell'), { ssr: false, loading: () => <div className="boot">Loading the atlas</div> });
+const App = dynamic(() => import('../shell'), { ssr: false, loading: Boot });
 
 /** Inside another site's frame (S3): no app, only a link that opens the atlas in its own window */
 const framed = typeof window !== 'undefined' && window.top !== window.self;

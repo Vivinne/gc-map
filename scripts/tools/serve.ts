@@ -3,6 +3,7 @@
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve } from 'node:path';
+import { createGzip } from 'node:zlib';
 
 const [dir = 'out', port = '4173', base = ''] = process.argv.slice(2);
 const root = resolve(dir);
@@ -22,6 +23,12 @@ createServer((req, res) => {
     res.writeHead(404, { 'content-type': TYPES['.html']! });
     return void createReadStream(join(root, '404.html')).pipe(res);
   }
-  res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
+  const type = TYPES[extname(file)] ?? 'application/octet-stream';
+  // GitHub Pages compresses text files (gzip) for browsers that accept it; fonts and pictures are already compressed
+  if (/^(text|application\/json|image\/svg)/.test(type) && /\bgzip\b/.test(String(req.headers['accept-encoding'] ?? ''))) {
+    res.writeHead(200, { 'content-type': type, 'content-encoding': 'gzip', vary: 'Accept-Encoding' });
+    return void createReadStream(file).pipe(createGzip()).pipe(res);
+  }
+  res.writeHead(200, { 'content-type': type });
   createReadStream(file).pipe(res);
 }).listen(Number(port));

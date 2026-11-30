@@ -152,11 +152,14 @@ const Panel = forwardRef<HTMLElement, Props>(function Panel({ mobile, place, lab
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={() => ((drag.current = null), setDy(0))}
+        // a press on the handle area changes the height without dragging (WCAG 2.5.7; user, 2026-11-30): folded opens
+        // to half, half grows to full where there is more to show, full goes back to half
         onClick={
-          sheet && state === 'fold'
+          sheet
             ? (e) => {
                 if (dragged.current) return void (dragged.current = false);
-                if (!(e.target as Element).closest('button')) setState('half');
+                if ((e.target as Element).closest('button')) return;
+                setState((s) => (s === 'fold' ? 'half' : s === 'half' ? (canGrow() ? 'full' : s) : 'half'));
               }
             : () => void (dragged.current = false)
         }

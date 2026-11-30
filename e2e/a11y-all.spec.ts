@@ -12,11 +12,10 @@ for (const [state, recipe] of Object.entries(RECIPES))
     await fresh(page);
     for (const s of recipe) await act(page, isMobile, s);
     const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-    // the light grey small text the user chose to keep (exam years, the No Results hint) is an accepted exception
-    const ACCEPTED = ['color-contrast: .exam', 'color-contrast: .none-hint'];
+    // no accepted exceptions: the exam years and the No Results hint use the darker note grey since 2026-11-30 (user)
     const found = r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`).sort();
     record({ project: info.project.name, test: 'axe', step: state, found });
-    expect(found.filter((f) => !ACCEPTED.includes(f))).toEqual([]);
+    expect(found).toEqual([]);
   });
 
 test('keyboard only: search, open a result, \uff1c, close; the focus always shows', async ({ page, isMobile }) => {

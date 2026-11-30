@@ -50,9 +50,20 @@
 .c-head.off, .c-head.off:hover { cursor: default; color: var(--g74); }
 .c-head.off:active { transform: none; }
 .none { padding: var(--sz-14) var(--sz-16); color: var(--mute); font-weight: 600; }
-.none-hint { margin-top: var(--sz-4); font-size: var(--fs-12-5); font-weight: 400; color: var(--g66); }
+.none-hint { margin-top: var(--sz-4); font-size: var(--fs-12-5); font-weight: 400; color: var(--mute); }
 /* a long press on a row selects no text and opens no phone menu (Q9) */
 .row, .c-head { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* press feedback */
 .row, .c-head, .more-btn, .fold-btn { transition: background-color var(--t-fast), color var(--t-fast), box-shadow var(--t-fast); }
 .row:active, .c-head:active, .more-btn:active, .fold-btn:active { transform: translateY(var(--sz-1)); }
+
+/* touch screens: a finger reaches each control over 44 x 44 px (WCAG 2.5.5, Apple HIG; user, 2026-11-30). The delete
+   button looks the same; country headings, Other Possible Outcomes and the recent-search rows grow to 44 px, since they
+   sit too close to each other to reach further unseen */
+@media (pointer: coarse) {
+  .rm-x { right: var(--sz-10); }
+  .rm-x::after { content: ''; position: absolute; inset: var(--hit-inset); }
+  .row.text { height: var(--hit); }
+  .c-head { min-height: var(--hit); align-items: flex-end; }
+  .fold-btn { width: var(--hit); height: var(--hit); margin-right: 0; }
+}

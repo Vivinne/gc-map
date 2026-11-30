@@ -85,6 +85,7 @@
   --sz-32: 32px;
   --sz-36: 36px;
   --sz-40: 40px;
+  --sz-44: 44px;
   --sz-48: 48px;
   --sz-56: 56px;
   --sz-64: 64px;
@@ -92,6 +93,10 @@
   --sz-110: 110px;
   --sz-640: 640px;
   --sz-999: 999px;
+  /* touch screens: the smallest area a finger press reaches (tokens.ts TOUCH_TARGET) */
+  --hit: var(--sz-44);
+  /* an unseen layer that widens a smaller control's reach to --hit on each side it is short (0 where it is big enough) */
+  --hit-inset: min(0px, calc((100% - var(--hit)) / 2));
   /* font sizes */
   --fs-8: 8px;
   --fs-9: 9px;

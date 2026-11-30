@@ -5,7 +5,7 @@ import { HeadBar, Icon, RemoveButton } from './index';
 
 for (const canBack of [true, false]) {
   for (const title of ['Category', undefined]) {
-    test(`title row: back ${canBack ? 'shown' : 'hidden'}, title ${title ? 'shown' : 'none'}`, async ({ mount }) => {
+    test(`title row: back ${canBack ? 'shown' : 'hidden'}, title ${title ? 'shown' : 'none'}`, async ({ mount, isMobile }) => {
       const pressed: string[] = [];
       const row = await mount(<HeadBar canBack={canBack} title={title} onBack={() => pressed.push('back')} onClose={() => pressed.push('close')} />);
       await expect(row.getByRole('button', { name: 'Back' })).toHaveCount(canBack ? 1 : 0);
@@ -13,9 +13,9 @@ for (const canBack of [true, false]) {
       await row.getByRole('button', { name: 'Close' }).click();
       if (canBack) await row.getByRole('button', { name: 'Back' }).click();
       expect(pressed).toEqual(canBack ? ['close', 'back'] : ['close']);
-      // \uff1c, title and × on one centre line, 40 px high
+      // \uff1c, title and × on one centre line, 40 px high; 44 px on touch screens, so a finger's reach stays in the row (2026-11-30)
       const box = await row.boundingBox();
-      expect(Math.round(box!.height)).toBe(40);
+      expect(Math.round(box!.height)).toBe(isMobile ? 44 : 40);
     });
   }
 }

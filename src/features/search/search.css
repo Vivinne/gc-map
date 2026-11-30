@@ -26,3 +26,12 @@
 .sbox, .cat-btn, .s-x, .s-back { border-radius: var(--r-s); }
 /* ---------- phone ---------- */
 .is-mobile .topbar { top: calc(var(--sz-12) + env(safe-area-inset-top)); left: var(--sz-12); right: var(--sz-12); width: auto; max-width: none; }
+
+/* touch screens: a finger reaches each control over 44 x 44 px (WCAG 2.5.5, Apple HIG; user, 2026-11-30); they look the same.
+   The box's own reach lies under its contents, so ＜, × and the text keep their presses */
+@media (pointer: coarse) {
+  .s-back, .s-x, .cat-btn { position: relative; }
+  .s-back::after, .s-x::after, .cat-btn::after { content: ''; position: absolute; inset: var(--hit-inset); }
+  .sbox { position: relative; }
+  .sbox::after { content: ''; position: absolute; z-index: -1; inset: var(--hit-inset); }
+}

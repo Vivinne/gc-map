@@ -1,5 +1,12 @@
 /* A2 entry: the loading line, the old address and the 404 page, the error page. */
-.boot { padding: var(--sz-24); font-weight: 700; }
+.boot-line { padding: var(--sz-24); font-weight: 700; }
+/* phones (the shell's MOBILE_QUERY, 900 px = 56.25em; tests/boot.test.ts): the search box and Category stand where the
+   app puts them; the loading line is left to screen readers. Desktops: the line only */
+.boot-phone { display: none; }
+@media (max-width: 56.25em) {
+  .boot-phone { display: block; }
+  .boot-line { position: absolute; width: var(--sz-1); height: var(--sz-1); padding: 0; overflow: hidden; clip: rect(0 0 0 0); }
+}
 /* the old address and the 404 page: a short line and a link back to the map */
 .moved { padding: var(--sz-24); }
 .moved h1 { font-size: var(--fs-18); margin-bottom: var(--sz-8); }

@@ -18,12 +18,12 @@ test('category: 10 tags in category order, each with its colour and its number o
   }
 });
 
-test('category: two columns 4 px apart, 32 px high pills (KEEP)', async ({ mount }) => {
+test('category: two columns 4 px apart, 32 px high pills, 44 px on touch screens (KEEP)', async ({ mount, isMobile }) => {
   const list = await mount(<CategoryList onPick={() => {}} />);
   await expect(list).toHaveCSS('grid-template-columns', /px \d/);
   const [a, b] = [(await list.locator('.chip').nth(0).boundingBox())!, (await list.locator('.chip').nth(1).boundingBox())!];
   expect(Math.round(b.x - (a.x + a.width))).toBe(4);
-  expect(a.height).toBe(32);
+  expect(a.height).toBe(isMobile ? 44 : 32);
   await expect(list.locator('.chip').first()).toHaveCSS('border-top-left-radius', '999px');
   await expectCleanLayout(list);
 });

@@ -32,7 +32,7 @@ const MODULES: Record<string, { dir: string; uses: string[] }> = {
   layout: { dir: 'src/layout', uses: ['tokens', 'ui', 'storage', 'device'] },
   flows: { dir: 'src/flows', uses: ['data', 'history', 'address', 'pointing', 'search', 'category', 'list', 'card', 'map', 'rail', 'layout'] },
   shell: { dir: 'src/shell', uses: ['tokens', 'ui', 'storage', 'device', 'data', 'history', 'address', 'pointing', 'search', 'category', 'list', 'card', 'map', 'rail', 'layout', 'flows'] },
-  entry: { dir: 'src/entry', uses: ['shell', 'address'] },
+  entry: { dir: 'src/entry', uses: ['shell', 'address', 'ui'] },
   app: { dir: 'src/app', uses: ['entry', 'tokens'] },
 };
 

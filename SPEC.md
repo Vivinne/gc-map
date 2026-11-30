@@ -31,6 +31,7 @@ Site: https://vivinne.github.io/gc-map/ (`/gc-map/atlas/` redirects there). KEEP
 | R8 | **Panels:** one at a time. A panel opened from a panel folds the current one away; ＜ brings it back. Opening or closing a panel moves nothing else on screen (see Exceptions) |
 | R9 | **Feedback:** everything clickable shows its press (colour change, 1 px down) and a pointer cursor; buttons that act on the map answer with the map's own move, never with added notes or toasts |
 | R10 | **Spacing:** every floating part 16 px from the window edges and from other parts (see Exceptions) |
+| R11 | **Standards (2026-11-30):** WCAG 2.2 AA throughout; on touch screens every control is reached over 44 × 44 px (WCAG 2.5.5, Apple HIG), with a mouse 24 × 24 px (WCAG 2.5.8), map marks excepted; text 4.5:1 (large 3:1); text 11 px or more (the map source line excepted, user); focus ring 2 px or more at 3:1; nothing needs dragging; nothing blinks, flashes or shifts by itself (e2e/standards.spec.ts, e2e/display.spec.ts). Load: LCP 2.5 s or less on a phone (Lighthouse mobile) |
 
 ## 3. Exceptions
 
@@ -46,14 +47,14 @@ Site: https://vivinne.github.io/gc-map/ (`/gc-map/atlas/` redirects there). KEEP
 - Desktop: the rail on the left edge (56 px, over the map), top down: Search (magnifier), Category (four squares), the fold button (a list in a rounded frame). Each a 40 px square with a thin frame and rounded corners, its press and lit colours inside the frame; no divider line.
 - Desktop content panel: every non-map part (search box, preview, results, Category, tag list, number point list, card) sits in one panel 16 px right of the rail and 16 px from the top, 380 px wide, as tall as its content up to 16 px above the bottom of the page (user, 2026-11-28). It slides out from behind the rail and back in 200 ms.
 - Desktop search page: the search box is the page's top row, with ＜ and × inside the box; no title. Other pages: ＜ top left (R2), title, × top right.
-- Phone: search box top left, Category button (four squares) to its right. Preview and Category open under the search box, a long list stopping 16 px above the scale bar (user, 2026-11-29); other lists and the card rise from the bottom to half the screen. Sheets: the title area drags, the content scrolls; drag down from half folds to the title, from full back to half; drag up when the content is longer goes full screen up to the search box (title kept). Landscape follows the same rules.
+- Phone: search box top left, Category button (four squares) to its right. Preview and Category open under the search box, a long list stopping 16 px above the scale bar (user, 2026-11-29); other lists and the card rise from the bottom to half the screen. Sheets: the title area drags, the content scrolls; drag down from half folds to the title, from full back to half; drag up when the content is longer goes full screen up to the search box (title kept). A press on the title area does the same without dragging (WCAG 2.5.7, 2026-11-30): folded opens to half, half grows to full when the content is longer, full goes back to half. Landscape follows the same rules. While the app's code loads, the phone page already shows the search box and the Category button in their places (they answer once the app is in); a desktop shows a loading line.
 - Zoom + / − bottom right (desktop; the phone pinches). Mouse wheel zooms. Scale bar (KEEP.md): desktop 16 px left of the zoom buttons on their bottom line; phone bottom left, sharing its bottom line with the source line.
 
 ## 5. Search
 
 - Placeholder: `Search architecture, architect, style…`; on phones (a narrower box) `Building, architect, style`, so it shows whole (user, 2026-11-29).
 - Click the box: Recent shows up to 3 texts and up to 3 buildings, each newest first (user, 2026-11-28). Texts differing only in letter case are one entry (the spelling sent last stays).
-- Typing: results appear at once in the preview (main matches only, up to 30), no highlighting. Enter sends. Empty text: nothing happens. No match: Enter sends nothing and the list shows `No Results`, then a grey line `Try other words, or clear the search with ×.`
+- Typing: results appear at once in the preview (main matches only, up to 30), no highlighting. Enter sends. Empty text: nothing happens. No match: Enter sends nothing and the list shows `No Results`, then a grey line `Try other words, or clear the search with ×.` (note grey `--mute`, 2026-11-30)
 - A preview row opens its card; ＜ returns to the preview with the text kept. Text typed and not sent stays when another screen opens and comes back when the box opens again; a reload keeps it.
 - Text folding: letter case, full-/half-width, accents and extra spaces do not count.
 - Found: a field contains the word. Several words: every word must be found, in any order; `and`, `of`, `de` are ordinary words. One letter or digit: only names and tags starting with it. One Chinese character: an ordinary search.
@@ -97,7 +98,7 @@ Site: https://vivinne.github.io/gc-map/ (`/gc-map/atlas/` redirects there). KEEP
 - Row 4: architect · style. Each architect is a link → text search. Style: the finer style if any, else the category name. No architect: the style only, as in the list rows (user, 2026-11-28).
 - Row 5: summary (Chinese).
 - Keywords: one italic line, plain text, label `關鍵字：` (E3); struck keywords stay struck.
-- Last, small grey italic: exam years (`TEST-ARCHED 2016 / 2018`).
+- Last, small grey italic: exam years (`TEST-ARCHED 2016 / 2018`), in the note grey `--mute` (5.6:1, 2026-11-30).
 - No Chinese and no field labels in the data rows.
 
 ## 10. Summary text
