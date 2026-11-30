@@ -301,7 +301,8 @@ export function renderOverlay({ map, layer, buildings, padding, selected, hot, s
     }
   }
   return createPortal(
-    <svg className="overlay" width={W} height={H}>
+    // data-names: tests wait for "placed" (names placed afresh after the map stopped) instead of a fixed time
+    <svg className="overlay" width={W} height={H} data-names={keep?.moving ? 'held' : 'placed'}>
       {marks}
       {labels}
       {hits}

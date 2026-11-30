@@ -117,6 +117,8 @@ export async function rest(page: Page) {
     still = now === last ? still + 1 : 0;
     last = now;
   }
+  // the names are placed afresh once the map has been still a moment (T11-1)
+  await page.waitForSelector('svg.overlay[data-names="placed"]', { timeout: 10000 }).catch(() => {});
 }
 
 export async function fresh(page: Page) {

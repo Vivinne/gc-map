@@ -348,6 +348,8 @@ test.describe('extras (F5d)', () => {
 
 test.describe('moving map (moved here from batch 4)', () => {
   test('camera time: a jump of 2 zoom levels takes 420 + 150 × 2 = 720 ms (±50 ms); reduced motion: at once', async ({ mount, page }) => {
+    // real time: measured in the full run before going live (here); the deploy run checks the set length instead
+    test.skip(!!process.env.CI, 'real time: before-going-live run only');
     await mount(<MapStory />);
     await mapReady(page);
     // the map ends its move on the first frame drawn after the 720 ms: in this test browser (software drawing, often
@@ -383,6 +385,8 @@ test.describe('moving map (moved here from batch 4)', () => {
   });
 
   test('N13: a press while the map moves opens what was under the pointer when it went down', async ({ mount, page, isMobile }) => {
+    // real time: measured in the full run before going live (here); the deploy run checks the set length instead
+    test.skip(!!process.env.CI, 'real time: before-going-live run only');
     test.skip(isMobile, 'mouse press');
     await mount(<MapStory />);
     await mapReady(page);

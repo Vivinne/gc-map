@@ -27,7 +27,8 @@ export async function andRest(page: Page, act: () => Promise<unknown>) {
   const n = await page.evaluate(() => window.mapTest.events.filter((e) => e.startsWith('view:')).length);
   await act();
   await expect.poll(() => page.evaluate(() => window.mapTest.events.filter((e) => e.startsWith('view:')).length), { timeout: 10000 }).toBeGreaterThan(n);
-  await page.waitForTimeout(100);
+  // the names are placed afresh once the map has been still a moment (T11-1): wait for that, not for a set time
+  await page.waitForSelector('svg.overlay[data-names="placed"]', { timeout: 10000 });
 }
 
 export interface Marks {

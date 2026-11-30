@@ -22,7 +22,7 @@ export const EASE = (t: number) => 1 - (1 - t) ** 4;
  */
 const EASE_LONG = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 const LONG_FROM = 1.5;
-const camMs = (dz: number) => Math.min(1600, MAP_MS + 150 * Math.abs(dz));
+export const camMs = (dz: number) => Math.min(1600, MAP_MS + 150 * Math.abs(dz));
 const camEase = (dz: number) => (Math.abs(dz) >= LONG_FROM ? EASE_LONG : EASE);
 /**
  * A camera move (T11-3, user 2026-11-30). A long one (zoom change of LONG_FROM or more) zooms out and moves at the
@@ -30,7 +30,7 @@ const camEase = (dz: number) => (Math.abs(dz) >= LONG_FROM ? EASE_LONG : EASE);
  * moved the centre in a straight line while the zoom was still near its start, so the buildings swung off the
  * screen and back. Same target, length and easing either way.
  */
-function glide(map: MlMap, o: { center: [number, number]; zoom: number; offset?: [number, number]; duration: number; easing: (t: number) => number }) {
+export function glide(map: MlMap, o: { center: [number, number]; zoom: number; offset?: [number, number]; duration: number; easing: (t: number) => number }) {
   const dz = Math.abs(o.zoom - map.getZoom());
   if (dz >= LONG_FROM && o.duration > 0) map.flyTo({ ...o, essential: false });
   else map.easeTo(o);
