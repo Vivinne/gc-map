@@ -11,6 +11,7 @@ import { Icon } from '../../shared/ui';
 import ScaleBar, { scaleFor } from './extras/ScaleBar';
 import { EASE, EUROPE, MAX_ZOOM, cameraApi, type MapHandle, type Padding } from './camera/camera';
 import { flatView, type ViewLike } from './flatView';
+import { dropUnansweredWaits } from './workerReplies';
 import { NAMES_SETTLE_MS, renderOverlay, type Act, type Click, type GroupKeep } from './markers/overlay';
 
 /* M8 map: the MapLibre map, its events, the scale bar, zoom buttons and the tile notice.
@@ -194,6 +195,7 @@ const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref) {
       onFail();
       return () => {};
     }
+    dropUnansweredWaits(map);
     map.touchZoomRotate.disableRotation();
     map.on('error', (e) => {
       const ev = e as { sourceId?: string; error?: { message?: string; url?: string } };
