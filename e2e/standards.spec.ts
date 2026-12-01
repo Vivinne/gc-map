@@ -7,7 +7,7 @@
  * - Focus ring: at least 2 px and 3:1 against what is behind it (WCAG 2.4.7, 2.4.13).
  * - Phone search box text at least 16 px (iPhone zooms the page in otherwise).
  * - Text spacing raised as WCAG 1.4.12 allows: no text is cut off.
- * - Phone sheet: every height can be reached by pressing, without dragging (WCAG 2.5.7).
+ * - Phone sheet: every height can be reached by pressing the grab bar, without dragging (WCAG 2.5.7); the title area does not resize on a press.
  */
 import { expect, test, type Page } from '@playwright/test';
 import { act, fresh, RECIPES, DESKTOP_ONLY } from './support/site';
@@ -137,16 +137,18 @@ test('text spacing raised as WCAG 1.4.12 allows: nothing is cut off', async ({ p
   }
 });
 
-test('phone sheet: a press on the handle reaches every height, without dragging (WCAG 2.5.7)', async ({ page, isMobile }) => {
+test('phone sheet: a press on the grab bar reaches every height, without dragging (WCAG 2.5.7)', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone');
   await fresh(page);
   for (const s of RECIPES['results-countries']!) await act(page, isMobile, s);
   const sheet = page.locator('section.panel.m.sheet');
   const state = () => sheet.evaluate((e) => (e.classList.contains('full') ? 'full' : e.classList.contains('fold') ? 'fold' : 'half'));
   const head = page.locator('section.panel.m.sheet .p-head.drag');
-  /** A finger on the handle area, away from its buttons */
+  const grab = page.locator('section.panel.m.sheet .grab-btn');
+  /** A finger on the grab bar */
   const tap = async () => {
-    const b = (await head.boundingBox())!;
+    const b = (await grab.boundingBox())!;
+    expect(b.width >= 44 && b.height >= 44, 'grab bar reached over 44 × 44 px').toBe(true);
     await page.touchscreen.tap(b.x + b.width / 2, b.y + 6);
     await page.waitForTimeout(500);
   };
@@ -157,5 +159,10 @@ test('phone sheet: a press on the handle reaches every height, without dragging 
   await tap();
   expect(await state()).toBe('fold');
   await tap();
+  expect(await state()).toBe('half');
+  // a press on the title area away from the grab bar and the buttons changes nothing (user, 2026-12-02)
+  const h = (await head.boundingBox())!;
+  await page.touchscreen.tap(h.x + h.width * 0.3, h.y + h.height - 10);
+  await page.waitForTimeout(500);
   expect(await state()).toBe('half');
 });

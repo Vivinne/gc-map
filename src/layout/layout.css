@@ -23,7 +23,9 @@
 .panel.m.sheet { left: 0; right: 0; bottom: 0; max-height: 50%; padding-bottom: env(safe-area-inset-bottom); animation: sheet-in var(--t-mid) var(--ease) backwards; transition: max-height var(--t-mid) var(--ease), transform var(--t-mid) var(--ease); }
 .panel.m.sheet.full { max-height: calc(100% - var(--sz-64) - env(safe-area-inset-top)); height: calc(100% - var(--sz-64) - env(safe-area-inset-top)); }
 .panel.m.sheet .p-head.drag { position: relative; touch-action: none; cursor: grab; padding-top: var(--sz-14); user-select: none; -webkit-user-select: none; }
-.panel.m.sheet .grab { position: absolute; top: var(--sz-5); left: 50%; width: var(--sz-40); height: var(--sz-4); margin-left: calc(-1 * var(--sz-20)); background: var(--g84); }
+.panel.m.sheet .grab-btn { position: absolute; top: 0; left: 50%; width: var(--sz-64); height: var(--hit); margin-left: calc(-1 * var(--sz-32)); z-index: 1; }
+.panel.m.sheet .grab { position: absolute; top: var(--sz-5); left: 50%; width: var(--sz-40); height: var(--sz-4); margin-left: calc(-1 * var(--sz-20)); background: var(--g84); transition: background-color var(--t-fast); }
+.panel.m.sheet .grab-btn:active .grab { background: var(--ink); }
 /* folded to the title: a list without a title keeps a strip a finger can hit (tap or drag up opens it) */
 .panel.m.sheet.fold .p-head { min-height: var(--sz-32); }
 .panel.m.sheet { border-radius: var(--r-m) var(--r-m) 0 0; }
