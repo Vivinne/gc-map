@@ -438,7 +438,7 @@ test.describe('moving map (moved here from batch 4)', () => {
     await expect.poll(() => page.evaluate(() => window.mapTest.events.filter((e) => e.startsWith('select:')))).toEqual([`select:${a}`, `select:${b}`]);
   });
 
-  test('R6: + keeps the number points until the zoom ends; the mouse wheel regroups during the zoom', async ({ mount, page, isMobile }) => {
+  test('R6: + and the mouse wheel both regroup the number points during the zoom', async ({ mount, page, isMobile }) => {
     test.skip(isMobile, 'buttons and wheel');
     await mount(<MapStory />);
     await mapReady(page);
@@ -458,8 +458,9 @@ test.describe('moving map (moved here from batch 4)', () => {
       }
       return fresh.size;
     };
-    // (points leave the screen as it zooms in; none splits or merges until the zoom ends)
-    expect(await regrouped(() => page.getByRole('button', { name: 'Zoom in' }).click()), 'no new grouping during the + zoom').toBe(0);
+    // every zoom regroups as it goes (user, 2026-12-01): + too
+    await andRest(page, () => page.evaluate(() => window.mapTest.map()!.moveTo({ lng: 10, lat: 47, zoom: 4.2 })));
+    expect(await regrouped(() => page.getByRole('button', { name: 'Zoom in' }).click()), 'the + zoom regroups as it goes').toBeGreaterThan(0);
     await andRest(page, () => page.evaluate(() => window.mapTest.map()!.moveTo({ lng: 10, lat: 47, zoom: 4.2 })));
     const wheelSteps = await regrouped(async () => {
       await page.mouse.move(700, 400);

@@ -21,11 +21,14 @@ test('camera: a jump of 2 zoom levels takes 420 + 150 × 2 = 720 ms; the longest
   assert.equal(camMs(20), 1600);
 });
 
-test('camera: a long move (1.5 levels or more) takes the fly path with the same length; a short one eases (T11-3)', () => {
+test('camera: a long move (1.5 levels or more, in or out) takes the fly path with the same length; short moves ease (T11-3)', () => {
   const ease = (t: number) => t;
-  const long = fake(8);
-  glide(long.map, { center: [12, 42], zoom: 10, duration: camMs(2), easing: ease });
-  assert.deepEqual(long.calls, [{ kind: 'fly', duration: 720, zoom: 10 }]);
+  const long = fake(10);
+  glide(long.map, { center: [12, 42], zoom: 8, duration: camMs(2), easing: ease });
+  assert.deepEqual(long.calls, [{ kind: 'fly', duration: 720, zoom: 8 }]);
+  const zoomIn = fake(8);
+  glide(zoomIn.map, { center: [12, 42], zoom: 10, duration: camMs(2), easing: ease });
+  assert.deepEqual(zoomIn.calls, [{ kind: 'fly', duration: 720, zoom: 10 }]);
   const short = fake(8);
   glide(short.map, { center: [12, 42], zoom: 9, duration: camMs(1), easing: ease });
   assert.deepEqual(short.calls, [{ kind: 'ease', duration: 570, zoom: 9 }]);

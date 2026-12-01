@@ -25,14 +25,16 @@ const LONG_FROM = 1.5;
 export const camMs = (dz: number) => Math.min(1600, MAP_MS + 150 * Math.abs(dz));
 const camEase = (dz: number) => (Math.abs(dz) >= LONG_FROM ? EASE_LONG : EASE);
 /**
- * A camera move (T11-3, user 2026-11-30). A long one (zoom change of LONG_FROM or more) zooms out and moves at the
+ * A camera move (T11-3, user 2026-11-30). A long one (zoom change of LONG_FROM or more) zooms and moves at the
  * same time along MapLibre's fly path, which keeps both where it starts and where it ends in sight; a plain ease
  * moved the centre in a straight line while the zoom was still near its start, so the buildings swung off the
  * screen and back. Same target, length and easing either way.
  */
 export function glide(map: MlMap, o: { center: [number, number]; zoom: number; offset?: [number, number]; duration: number; easing: (t: number) => number }) {
-  const dz = Math.abs(o.zoom - map.getZoom());
-  if (dz >= LONG_FROM && o.duration > 0) map.flyTo({ ...o, essential: false });
+  const from = map.getZoom();
+  // the flight never draws back further out than where it starts or ends (minZoom), so number points do not merge
+  // and split again on the way (they regroup as the map zooms, user 2026-12-01)
+  if (Math.abs(from - o.zoom) >= LONG_FROM && o.duration > 0) map.flyTo({ ...o, minZoom: Math.min(from, o.zoom), essential: false });
   else map.easeTo(o);
 }
 export const EUROPE: [[number, number], [number, number]] = [[-9.5, 36.5], [24.5, 57.5]];
