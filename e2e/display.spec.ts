@@ -60,6 +60,15 @@ function watch() {
         low.delete(e);
       }
     }
+    // map names overlapping each other (T11-1): their boxes cross by more than 2 px each way
+    const boxes = [...document.querySelectorAll('svg.overlay text.mk-label')].map((t) => ({ n: t.textContent ?? '', r: t.getBoundingClientRect() })).filter((x) => x.r.width > 0);
+    for (let i = 0; i < boxes.length; i++)
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i]!.r, c = boxes[j]!.r;
+        const ox = Math.min(a.right, c.right) - Math.max(a.left, c.left), oy = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top);
+        const k = `overlap: ${boxes[i]!.n} / ${boxes[j]!.n}`;
+        if (ox > 2 && oy > 2 && !w.__blinks.includes(k)) w.__blinks.push(k);
+      }
     // the map's marks leaving the screen during one camera move and coming back (T11-3): most of the marks in sight
     // go out of it, and those same marks are back within 1.5 s (a pan to somewhere else brings other marks: not this)
     const r = innerWidth, b = innerHeight;
@@ -144,7 +153,7 @@ async function wrong(page: Page, mobile: boolean) {
 }
 
 /** Map names and marks: checked on their own, over every kind of use in one go (T11-1) */
-const NAME_BLINK = /^(name|mark) /;
+const NAME_BLINK = /^(name |mark |overlap: )/;
 /** The marks leaving the screen during a camera move and coming back: known, in the old version too (T11-3) */
 const VIEW_LEAVES = /^view: /;
 
@@ -247,9 +256,15 @@ async function sweep(page: Page, isMobile: boolean, kind: RegExp) {
   return blinks;
 }
 
-test('display: map names and marks do not blink (T11-1, fixed 2026-11-30)', async ({ page, isMobile }) => {
+// T11-1 (user, 2026-12-01): names never overlap; each frame places the names already shown first, so few vanish
+// and come back. A name can still give way for a moment when two shown names meet (about 3 on a desktop and 7 on a
+// phone over all these uses, each under 150 ms): allowed up to 12, none of 250 ms or more
+test('display: map names never overlap and rarely blink (T11-1, 2026-12-01)', async ({ page, isMobile }) => {
   test.setTimeout(240_000);
-  expect(await sweep(page, isMobile, NAME_BLINK)).toEqual([]);
+  const seen = await sweep(page, isMobile, NAME_BLINK);
+  expect(seen.filter((b) => b.includes('overlap: '))).toEqual([]);
+  const blinks = seen.filter((b) => !b.includes('overlap: '));
+  expect(blinks.length, blinks.join('\n')).toBeLessThanOrEqual(12);
 });
 
 // T11-3 (fixed 2026-11-30, user): some long camera moves (for example \uff1c from a card back to a number point's list)
