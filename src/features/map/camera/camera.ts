@@ -15,10 +15,11 @@ const HALO_CLEAR = 32;
 export const MAP_MS = MOTION.slow;
 export const EASE = (t: number) => 1 - (1 - t) ** 4;
 /**
- * Long camera moves (a jump of several zoom levels: card focus, ＜, framing results) take longer and start
- * and end softly, so the eye can follow where the map goes. Short moves keep the panel timing.
+ * Long camera moves (a jump of several zoom levels: card focus, ＜, framing results) take longer and end softly,
+ * so the eye can follow where the map goes; they start at once (user, 2026-12-02: the soft start left the map
+ * still for about a quarter of a second after a press, as if it reacted late). Short moves keep the panel timing.
  */
-const EASE_LONG = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+const EASE_LONG = (t: number) => 1 - (1 - t) ** 3;
 const LONG_FROM = 1.5;
 export const camMs = (dz: number) => Math.min(1600, MAP_MS + 150 * Math.abs(dz));
 const camEase = (dz: number) => (Math.abs(dz) >= LONG_FROM ? EASE_LONG : EASE);

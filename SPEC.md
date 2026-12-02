@@ -76,7 +76,7 @@ Site: https://vivinne.github.io/gc-map/ (`/gc-map/atlas/` redirects there). KEEP
 
 ## 7. Map camera (P4)
 
-- A long move (a zoom change of 1.5 levels or more) zooms and moves together along the fly path, so the buildings where it starts and where it ends stay in sight; it never swings them off the screen and back (T11-3, 2026-11-30).
+- A long move (a zoom change of 1.5 levels or more) zooms and moves together along the fly path, so the buildings where it starts and where it ends stay in sight; it never swings them off the screen and back (T11-3, 2026-11-30). It starts moving at once and ends softly (user, 2026-12-02: a soft start left the map still for about a quarter of a second after a press).
 - Sent search, tag, Other Possible Outcomes opened: the map frames all listed buildings, clear of the window edges and the panels.
 - Card: the building comes to the middle of the free part of the map; it zooms in only when the building is merged with markers at other places, just until it stands alone. The open building counts at the size it is drawn (its halo, 36 px across), so it also zooms in when a neighbour would touch that halo, just until it clears it; zoomed out by hand, a neighbour that would touch it merges into it, and that number point is left out as before (user, 2026-12-02).
 - Number point: the map zooms in just until its buildings at different places split, never closer than the view that holds them all; entries at the same place stay a number point.
