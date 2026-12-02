@@ -23,6 +23,19 @@ export const PAPER = '#fff';
 /** Motion times in ms, the same as --t-fast, --t-mid, --t-slow, --leave and --t-slide in tokens.css (a test keeps them equal) */
 export const MOTION = { fast: 120, mid: 220, slow: 420, leave: 160, slide: 200 } as const;
 
+/**
+ * Sizes of the map's marks (px, radii). Drawn by the map's markers and read by its camera and its merging, so a
+ * size changes in this one place (user, 2026-12-02).
+ */
+export const MARK = {
+  /** a single building */
+  dot: 7,
+  /** a number point: small below 7 buildings, mid from 7, large from 15 */
+  point: { small: 13.5, mid: 16, large: 19, midFrom: 7, largeFrom: 15 },
+  /** the open building: its halo, the white disc and the disc's ink ring width */
+  open: { halo: 18, disc: 13, ring: 3 },
+} as const;
+
 /** Basemap colours */
 export const MAP_COLORS = {
   sea: '#ECF1F8',

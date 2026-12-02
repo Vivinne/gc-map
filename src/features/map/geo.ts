@@ -1,3 +1,5 @@
+import { MARK } from '../../shared/tokens';
+
 export type Bounds = [[number, number], [number, number]];
 
 export function boundsOf(list: { lng: number; lat: number }[]): Bounds | null {
@@ -47,13 +49,14 @@ export function roomFor(W: number, H: number, pad: Pad, frame: number, min: numb
   return { p: { top, right, bottom, left }, f: { top: top + fy, right: right + fx, bottom: bottom + fy, left: left + fx } };
 }
 
-/** Radius of a number point by its count */
+/** Radius of a number point by its count (sizes: tokens MARK) */
 export function pointRadius(n: number): number {
-  return n >= 15 ? 19 : n >= 7 ? 16 : 13.5;
+  const p = MARK.point;
+  return n >= p.largeFrom ? p.large : n >= p.midFrom ? p.mid : p.small;
 }
 
-/** Marker radius of a single building */
-export const DOT_R = 7;
+/** Marker radius of a single building (tokens MARK) */
+export const DOT_R = MARK.dot;
 
 export interface Placed<T> {
   item: T;

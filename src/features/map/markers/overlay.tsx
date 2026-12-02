@@ -7,7 +7,7 @@ import { labelSize } from './labelSize';
 import { fill, labelLines } from './labelLines';
 import NumberPoint from './NumberPoint';
 import type { Padding } from '../camera/camera';
-import { PAPER } from '../../../shared/tokens';
+import { MARK, PAPER } from '../../../shared/tokens';
 
 /* M8 markers and names: the SVG drawn over the map each frame (dots, number points, names, the open building's mark). */
 
@@ -17,8 +17,8 @@ const LABEL_BOX_H = 16;
 const SEL_BOX_H = 20;
 /** Text baseline below the middle of its box, as a share of the text's height */
 const BASELINE = 0.25;
-/** Halo of the open building's mark (the white disc with its ink ring is r 13) */
-const SEL_HALO = 18;
+/** Halo of the open building's mark (tokens MARK.open) */
+const SEL_HALO = MARK.open.halo;
 /** Space kept between a map name and the map's controls */
 const UI_GAP = 4;
 /** A finger's touch circle around each single marker on phones */
@@ -306,7 +306,7 @@ export function renderOverlay({ map, layer, buildings, padding, selected, hot, s
       marks.push(
         <g key="sel" className="sel-mark" transform={`translate(${x},${y})`}>
           <circle r={SEL_HALO} fill={ERAS[selected.era].color} opacity={0.22} />
-          <circle r={13} fill={PAPER} style={{ stroke: 'var(--ink)' }} strokeWidth={3} />
+          <circle r={MARK.open.disc} fill={PAPER} style={{ stroke: 'var(--ink)' }} strokeWidth={MARK.open.ring} />
           <circle r={DOT_R} fill={ERAS[selected.era].color} />
         </g>,
       );

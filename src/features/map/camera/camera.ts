@@ -4,13 +4,13 @@ import { BY_COUNTRY_MIN, byCountry } from '../../../data';
 import { DOT_R, boundsCenter, boundsOf, roomFor } from '../geo';
 import type { Building } from '../../../data';
 import type { View } from '../../../core/history';
-import { MOTION } from '../../../shared/tokens';
+import { MARK, MOTION } from '../../../shared/tokens';
 
 /* M8 camera: every map move (frame results, focus a card, split a number point, ＜). No drawing here. */
 
 /** Camera moves: one length and one curve, the same as the panels (fast start, soft landing) */
-/** Distance (px) at which the open building's halo (r 18) clears the next marker */
-const HALO_CLEAR = 32;
+/** Distance (px) at which the open building's halo clears the next marker, a dot's width to spare (tokens MARK) */
+const HALO_CLEAR = MARK.open.halo + 2 * MARK.dot;
 
 export const MAP_MS = MOTION.slow;
 export const EASE = (t: number) => 1 - (1 - t) ** 4;
@@ -168,7 +168,7 @@ export function cameraApi(mapRef: MutableRefObject<MlMap | null>, deps: CameraDe
         const q = map.project([o.lng, o.lat]);
         near = Math.min(near, Math.hypot(q.x - here.x, q.y - here.y));
       }
-      // The open building merges at the size it is drawn (its halo, r 18; user, 2026-12-02), so the map zooms in
+      // The open building merges at the size it is drawn (its halo, tokens MARK.open; user, 2026-12-02), so the map zooms in
       // when a neighbour would touch its halo, just far enough for the halo to clear it (P4); otherwise it only
       // comes to the middle at the same zoom
       const need = HALO_CLEAR;
@@ -177,7 +177,7 @@ export function cameraApi(mapRef: MutableRefObject<MlMap | null>, deps: CameraDe
         else reveal(map, b);
         return;
       }
-      // just far enough for its halo (r 18) to clear the next marker, as before
+      // just far enough for its halo to clear the next marker, as before
       const to = Math.min(MAX_ZOOM, zoom + (near > 0 ? Math.log2(HALO_CLEAR / near) + 0.15 : MAX_ZOOM));
       const p = room(map).p;
       // offset, not padding: map padding would stay on the map and shift every saved centre after it

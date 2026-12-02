@@ -21,7 +21,7 @@ app → entry → shell → flows → features, layout → core → data → sha
 
 | Module | Folder | Does | Owns | Spec |
 |---|---|---|---|---|
-| tokens (S1) | `src/shared/tokens/` | Colours, sizes, motion, corners; page base and reduced motion | every design value | KEEP.md, R10 |
+| tokens (S1) | `src/shared/tokens/` | Colours, sizes, motion, corners; page base and reduced motion; the sizes of the map's marks (`MARK`: dot, number points, open building) | every design value | KEEP.md, R10 |
 | ui (S2) | `src/shared/ui/` | Icons, the ＜ / × title row, the remove button, the plain button | — | R9 |
 | storage (S3) | `src/shared/storage/` | Browser storage that never throws | — | |
 | device (S4) | `src/shared/device/` | Phone or desktop, mouse or finger | — | P7 |
