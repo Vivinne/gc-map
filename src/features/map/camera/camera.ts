@@ -9,8 +9,6 @@ import { MOTION } from '../../../shared/tokens';
 /* M8 camera: every map move (frame results, focus a card, split a number point, ＜). No drawing here. */
 
 /** Camera moves: one length and one curve, the same as the panels (fast start, soft landing) */
-/** Two markers closer than this (px) are drawn as one number point (lib/geo.ts groupOnScreen: two dots and the gap) */
-const MERGED = DOT_R * 2 + 2;
 /** Distance (px) at which the open building's halo (r 18) clears the next marker */
 const HALO_CLEAR = 32;
 
@@ -171,11 +169,10 @@ export function cameraApi(mapRef: MutableRefObject<MlMap | null>, deps: CameraDe
         const q = map.project([o.lng, o.lat]);
         near = Math.min(near, Math.hypot(q.x - here.x, q.y - here.y));
       }
-      // Phones and desktop (user, 2026-11-25: opening one card after another lagged): the map zooms in only when the
-      // building is merged into a number point (closer than two dots), so it can stand alone; a building shown on its
-      // own only comes to the middle, at the same zoom, even if its halo touches a neighbour (formerly Q3 zoomed in
-      // until the halo cleared it, which made the map load and draw a new zoom level at almost every click)
-      const need = MERGED;
+      // The open building merges at the size it is drawn (its halo, r 18; user, 2026-12-02), so the map zooms in
+      // when a neighbour would touch its halo, just far enough for the halo to clear it (P4); otherwise it only
+      // comes to the middle at the same zoom
+      const need = HALO_CLEAR;
       if (!shown.length || near >= need) {
         if (centre) toMiddle();
         else reveal(map, b);

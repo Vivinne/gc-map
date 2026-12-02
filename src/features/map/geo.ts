@@ -70,15 +70,15 @@ export interface Group<T> {
 /**
  * Markers that would overlap on screen merge into one group, until no two groups overlap.
  * Works on screen positions only, so a pan keeps the same groups and a zoom regroups them.
- * `size(n)` is the radius drawn for a group of n.
+ * `size(n, items)` is the radius drawn for a group of n (the items let one marker be drawn larger, e.g. the open building).
  */
-export function groupOnScreen<T>(points: Placed<T>[], size: (n: number) => number, gap = 2): Group<T>[] {
+export function groupOnScreen<T>(points: Placed<T>[], size: (n: number, items: T[]) => number, gap = 2): Group<T>[] {
   let groups: Group<T>[] = points.map((p) => ({ items: [p.item], x: p.x, y: p.y }));
   for (let pass = 0; pass < 20; pass++) {
     let merged = false;
     const out: Group<T>[] = [];
     for (const g of groups) {
-      const hit = out.find((o) => Math.hypot(o.x - g.x, o.y - g.y) < size(o.items.length) + size(g.items.length) + gap);
+      const hit = out.find((o) => Math.hypot(o.x - g.x, o.y - g.y) < size(o.items.length, o.items) + size(g.items.length, g.items) + gap);
       if (!hit) {
         out.push({ ...g, items: [...g.items] });
         continue;

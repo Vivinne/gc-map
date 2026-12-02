@@ -159,11 +159,12 @@ export function renderOverlay({ map, layer, buildings, padding, selected, hot, s
     }
   }
   if (!groups) {
-    groups = groupOnScreen(placed, size);
+    // the open building merges at the size it is drawn (its halo, r 18), so no marker touches its mark (user, 2026-12-02)
+    const drawn = (n: number, items: Building[]) => (selected && items.some((b) => b.id === selected.id) ? Math.max(SEL_HALO, size(n)) : size(n));
+    groups = groupOnScreen(placed, drawn);
     if (keep && !keep.zooming) keep.last = groups.map((g) => g.items.map((b) => b.id));
   }
-  // The open building inside a number point: the point stays whole and is itself marked open (halo, ink
-  // ring, the open building's name beside it); no separate mark is laid over it
+  // The open building inside a number point: that number point is not drawn (below)
   const selGroup = selected ? (groups.find((g) => g.items.length > 1 && g.items.some((b) => b.id === selected.id)) ?? null) : null;
   for (const g of groups) {
     if (!inView(g.x, g.y)) continue;
@@ -211,8 +212,10 @@ export function renderOverlay({ map, layer, buildings, padding, selected, hot, s
   // stands alone and the other buildings of that point are left out until the map is zoomed in again
   const sp = selected ? proj(selected.lng, selected.lat) : null;
   // The open building's name is placed first and always shows: right of its mark, else left, else under,
-  // else over; when every place is taken it still goes on the roomier side (over other markers, kept on the
-  // map). A long name takes two lines; only when the map is too narrow for the two lines does the second end in …
+  // else over; when every place is taken it goes to the one of those four that covers the least of other
+  // markers (user, 2026-12-02: the roomier side could cover number points while another side covered one dot),
+  // kept on the map. A long name takes two lines; only when the map is too narrow for the two lines does the
+  // second end in …
   if (sp && inView(sp.x, sp.y)) {
     taken.push([sp.x - SEL_HALO, sp.y - SEL_HALO, sp.x + SEL_HALO, sp.y + SEL_HALO]);
     const gap = SEL_HALO + 3;
@@ -222,15 +225,26 @@ export function renderOverlay({ map, layer, buildings, padding, selected, hot, s
     const { x, y } = sp;
     const left = padding.left + 4, right = W - padding.right - 4;
     let placed: { box: [number, number, number, number]; tx: number; anchor: 'start' | 'end' | 'middle' } | null = null;
+    /** How much of other markers a box covers (0: none) */
+    const covered = (b: [number, number, number, number]) =>
+      taken.reduce((a, t) => a + Math.max(0, Math.min(b[2], t[2]) - Math.max(b[0], t[0])) * Math.max(0, Math.min(b[3], t[3]) - Math.max(b[1], t[1])), 0);
+    let least: { cover: number; box: [number, number, number, number]; tx: number; anchor: 'start' | 'end' | 'middle' } | null = null;
     for (const side of [1, -1, 2, -2] as const) {
       const { w, boxH } = size;
       const x0 = side === 1 ? x + gap : side === -1 ? x - gap - w : x - w / 2;
       const top = side === 2 ? y + SEL_HALO + 2 : side === -2 ? y - SEL_HALO - 2 - boxH : y - boxH / 2;
       const box: [number, number, number, number] = [x0, top, x0 + w, top + boxH];
-      if (box[0] < left || box[2] > right || box[1] < padding.top || box[3] > H - padding.bottom || taken.some((t) => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) continue;
-      placed = { box, tx: side === 1 ? box[0] : side === -1 ? box[2] : x, anchor: side === 1 ? 'start' : side === -1 ? 'end' : 'middle' };
-      break;
+      if (box[0] < left || box[2] > right || box[1] < padding.top || box[3] > H - padding.bottom) continue;
+      const spot = { box, tx: side === 1 ? box[0] : side === -1 ? box[2] : x, anchor: (side === 1 ? 'start' : side === -1 ? 'end' : 'middle') as 'start' | 'end' | 'middle' };
+      const cover = covered(box);
+      if (cover === 0) {
+        placed = spot;
+        break;
+      }
+      if (!least || cover < least.cover) least = { cover, ...spot };
     }
+    if (!placed && least) placed = least;
+    // no side fits on the map at full length: the roomier side, shortened with … where needed
     if (!placed) {
       const toRight = right - (x + gap) >= x - gap - left;
       const room = Math.max(0, toRight ? right - (x + gap) : x - gap - left);

@@ -109,13 +109,16 @@ test.describe('camera (F5a)', () => {
     expect(await page.evaluate((ids) => window.mapTest.map()!.framed(window.mapTest.pick(ids)), SPREAD)).toBe(true);
   });
 
-  test('opening a building already shown alone: it moves to the middle of the free part, the zoom stays', async ({ mount, page, isMobile }) => {
+  test('opening a building already shown alone, its halo clear of every other marker: it moves to the middle of the free part, the zoom stays', async ({ mount, page, isMobile }) => {
     const PANEL = isMobile ? PHONE : DESK;
     await mount(<MapStory compact={isMobile} padding={PANEL} />);
     await mapReady(page);
     const m = await marks(page);
     const vw = page.viewportSize()!;
-    const id = Object.entries(m.dots).find(([, d]) => d.x > PANEL.left + 40 && d.x < vw.width - PANEL.right - 40 && d.y > PANEL.top + 40 && d.y < vw.height - PANEL.bottom - 40)![0];
+    // every other dot and number point at least the halo's clearance (32 px) away (user, 2026-12-02)
+    const clear = (d: { x: number; y: number }) =>
+      Object.values(m.dots).every((o) => o === d || Math.hypot(o.x - d.x, o.y - d.y) >= 32) && m.nums.every((o) => Math.hypot(o.x - d.x, o.y - d.y) >= 48);
+    const id = Object.entries(m.dots).find(([, d]) => clear(d) && d.x > PANEL.left + 40 && d.x < vw.width - PANEL.right - 40 && d.y > PANEL.top + 40 && d.y < vw.height - PANEL.bottom - 40)![0];
     const z0 = (await page.evaluate(() => window.mapTest.map()!.view()))!.zoom;
     await andRest(page, () => page.evaluate((i) => window.mapTest.map()!.focus(window.mapTest.pick([i])[0]!, true), id));
     expect((await page.evaluate(() => window.mapTest.map()!.view()))!.zoom).toBeCloseTo(z0, 3);
