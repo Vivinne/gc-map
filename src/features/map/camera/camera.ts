@@ -4,7 +4,7 @@ import { BY_COUNTRY_MIN, byCountry } from '../../../data';
 import { DOT_R, boundsCenter, boundsOf, roomFor } from '../geo';
 import type { Building } from '../../../data';
 import type { View } from '../../../core/history';
-import { MARK, MOTION } from '../../../shared/tokens';
+import { MAP_FRAME, MAP_MIN_FREE, MARK, MOTION } from '../../../shared/tokens';
 
 /* M8 camera: every map move (frame results, focus a card, split a number point, ＜). No drawing here. */
 
@@ -35,10 +35,10 @@ export function glide(map: MlMap, o: { center: [number, number]; zoom: number; o
   else map.easeTo(o);
 }
 export const EUROPE: [[number, number], [number, number]] = [[-9.5, 36.5], [24.5, 57.5]];
-/** Space kept round the buildings when the map frames them */
-export const FRAME = 40;
-/** Smallest free part of the map (px each way) the camera frames into, however much the panels cover (R4) */
-const MIN_FREE = 40;
+/** Space kept round the buildings when the map frames them (tokens) */
+export const FRAME = MAP_FRAME;
+/** Smallest free part of the map (px each way) the camera frames into, however much the panels cover (tokens) */
+const MIN_FREE = MAP_MIN_FREE;
 export const MAX_ZOOM = 18;
 /** Closest zoom when a number point is opened (buildings at the same spot never split) */
 const SPLIT_MAX = 17;
@@ -87,7 +87,7 @@ interface CameraDeps {
 /** The camera methods the app calls through the map's ref */
 export function cameraApi(mapRef: MutableRefObject<MlMap | null>, deps: CameraDeps): MapHandle {
   const { padRef, markersShown, motion } = deps;
-  /** Panel padding and framing padding that always leave the map a usable free part (R4) */
+  /** Panel padding and framing padding that always leave the map a usable free part (2026-11-23 fix 4) */
   const room = (map: MlMap) => {
     const { clientWidth: W, clientHeight: H } = map.getContainer();
     return roomFor(W, H, padRef.current, FRAME, MIN_FREE);
@@ -122,7 +122,7 @@ export function cameraApi(mapRef: MutableRefObject<MlMap | null>, deps: CameraDe
     const pts = list.map((x) => map.project([x.lng, x.lat]));
     let near = Infinity;
     for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) near = Math.min(near, Math.hypot(pts[i]!.x - pts[j]!.x, pts[i]!.y - pts[j]!.y));
-    const splitAt = Number.isFinite(near) ? (near > 0 ? zoom + Math.log2((2 * DOT_R + 2) / near) + 0.1 : SPLIT_MAX) : -Infinity;
+    const splitAt = Number.isFinite(near) ? (near > 0 ? zoom + Math.log2((2 * DOT_R + MARK.gap) / near) + 0.1 : SPLIT_MAX) : -Infinity;
     return { center: boundsCenter(b), zoom: Math.min(fitZ, Math.max(splitAt, Math.min(zoom, fitZ))) };
   };
 
@@ -198,7 +198,7 @@ export function cameraApi(mapRef: MutableRefObject<MlMap | null>, deps: CameraDe
       const pts = list.map((x) => map.project([x.lng, x.lat]));
       let near = Infinity;
       for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) near = Math.min(near, Math.hypot(pts[i]!.x - pts[j]!.x, pts[i]!.y - pts[j]!.y));
-      const need = 2 * DOT_R + 2;
+      const need = 2 * DOT_R + MARK.gap;
       const splitAt = near > 0 && Number.isFinite(near) ? zoom + Math.max(0, Math.log2(need / near)) + 0.1 : SPLIT_MAX;
       // never closer than the view that still holds all of them: buildings that cannot split there stay in a
       // smaller number point, which splits on its own click

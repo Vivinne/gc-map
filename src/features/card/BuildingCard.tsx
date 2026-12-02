@@ -49,7 +49,7 @@ const BuildingCard = forwardRef<HTMLElement, Props>(function BuildingCard({ b, s
           {/* every architect is a link of its own (A and B → two links) */}
           {who.map((part, i) =>
             part.search ? (
-              <button key={i} type="button" className="c-who" onClick={() => onArchitect(part.search!)}>
+              <button key={i} type="button" className="c-who reach" onClick={() => onArchitect(part.search!)}>
                 {part.text}
               </button>
             ) : (

@@ -17,11 +17,11 @@ export default function Boot() {
       <div className="app is-mobile boot-phone" aria-hidden="true" inert>
         <main className="main">
           <div className="topbar">
-            <div className="sbox">
+            <div className="sbox reach under">
               <Icon name="search" size={16} />
               <input type="search" placeholder={BOOT_HINT} readOnly tabIndex={-1} />
             </div>
-            <span className="cat-btn">
+            <span className="cat-btn reach">
               <Icon name="grid" size={16} />
             </span>
           </div>

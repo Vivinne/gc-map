@@ -1,7 +1,8 @@
+import { SCALE_MAX } from '../../../shared/tokens';
 /** Round lengths the scale bar may show, in metres (1 and 2 m: fully zoomed in near the poles, N5) */
 const NICE = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000, 2000000];
-/** Longest bar, in pixels */
-const MAX_PX = 110;
+/** Longest bar, in pixels (tokens) */
+const MAX_PX = SCALE_MAX;
 
 export interface Scale {
   /** Length shown, in metres */

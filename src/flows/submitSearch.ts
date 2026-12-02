@@ -18,12 +18,12 @@ export function submitSearch(c: Ctx, text: string): void {
   // The search preview is only the typing step: the submitted search takes its place in the history,
   // so ＜ goes back to the screen before the typing (e.g. the previous search's results), not to the half-typed text
   // The same search sent again from the box over its own results goes back to those results: no second,
-  // identical step (R1, ＜ would seem to do nothing)
+  // identical step (2026-11-23 fix 1, ＜ would seem to do nothing)
   if (c.top.list === 'preview' && !c.top.b) c.history.replace(next);
   else openScreen(c, next);
   if (found.length) {
     // Sent with a keyboard that made the page shorter: the map waits until the keyboard has gone and the page
-    // keeps one height, then frames the results once (R3). Without such a keyboard the map frames them at once.
+    // keeps one height, then frames the results once (2026-11-23 fix 3). Without such a keyboard the map frames them at once.
     if (c.keyboard.keyboardUp()) c.keyboard.frameAfterKeyboard(found);
     else afterPanel(() => c.map.current?.fitTo(found));
   }

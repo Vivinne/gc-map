@@ -21,8 +21,8 @@ app → entry → shell → flows → features, layout → core → data → sha
 
 | Module | Folder | Does | Owns | Spec |
 |---|---|---|---|---|
-| tokens (S1) | `src/shared/tokens/` | Colours, sizes, motion, corners; page base and reduced motion; the sizes of the map's marks (`MARK`: dot, number points, open building) | every design value | KEEP.md, R10 |
-| ui (S2) | `src/shared/ui/` | Icons, the ＜ / × title row, the remove button, the plain button | — | R9 |
+| tokens (S1) | `src/shared/tokens/` | Colours, sizes, motion, corners; page base and reduced motion; the map's marks (`MARK`: dot, number points, open building, merge gap, finger reach, name boxes), the camera's framing room (`MAP_FRAME`, `MAP_MIN_FREE`), the zoom buttons' room (`ZOOM_ROOM`), the longest scale bar (`SCALE_MAX`) | every design value | KEEP.md, R10 |
+| ui (S2) | `src/shared/ui/` | Icons, the ＜ / × title row, the remove button (and its styles), the plain button; the finger reach every module uses (class `reach`, `reach under`) | — | R9, R11 |
 | storage (S3) | `src/shared/storage/` | Browser storage that never throws | — | |
 | device (S4) | `src/shared/device/` | Phone or desktop, mouse or finger | — | P7 |
 | data (D2) | `src/data/` | Buildings, categories, sort order, country groups, the text shown for a building | building data (read only) | §14 |
@@ -34,7 +34,7 @@ app → entry → shell → flows → features, layout → core → data → sha
 | category (F2) | `src/features/category/` | The tag page; a tag's buildings | — | R5 |
 | list (F3) | `src/features/list/` | Building rows, country lines, Other Possible Outcomes, No Results | — | §8 |
 | card (F4) | `src/features/card/` | The building card | — | §9 |
-| map (F5) | `src/features/map/` | The map and its no-map page; `camera/` (framing, card moves, keyboard wait), `markers/` (dots, number points, names), `basemap/`, `extras/` (zoom buttons, scale bar, source line) | the map view | P4, P5, R6, §7 |
+| map (F5) | `src/features/map/` | The map and its no-map page; `camera/` (framing, card moves, keyboard wait), `markers/` (dots, number points, names; which buildings carry a name and the marks' memory between frames, `markers/rules.ts`), `basemap/`, `extras/` (zoom buttons, scale bar, source line) | the map view | P4, P5, R6, §7 |
 | rail (F6) | `src/features/rail/` | Desktop rail: Search, Category, fold button | — | R7 |
 | layout (L1) | `src/layout/` | Panel frame, phone sheets, panel entry and exit, desktop panel open or folded, the part of the map the panels cover | desktop panel open, sheet height | R8, §4 |
 | flows (W) | `src/flows/` | One file per action: open a card, open a number point, send a search, open the search, Category and tags, ＜, × and Esc, country lines, Other Possible Outcomes, map ready and stopped, keys, fold the panel | — | |

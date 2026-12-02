@@ -31,7 +31,7 @@ const SearchBox = forwardRef<HTMLInputElement, Props>(function SearchBox({ value
   return (
     <div className={docked ? 'p-search' : 'topbar'}>
       <form
-        className="sbox"
+        className="sbox reach under"
         role="search"
         // the whole box is the search field (user, 2026-11-24): a press on the magnifier or the box's padding puts
         // the cursor in the text, as a press on the text does; the box's own buttons (＜, ×) keep their actions
@@ -49,7 +49,7 @@ const SearchBox = forwardRef<HTMLInputElement, Props>(function SearchBox({ value
         }}
       >
         {onBack ? (
-          <button type="button" className="s-back" aria-label="Back" title="Back" onClick={onBack}>
+          <button type="button" className="s-back reach" aria-label="Back" title="Back" onClick={onBack}>
             <Icon name="left" size={14} />
           </button>
         ) : (
@@ -68,13 +68,13 @@ const SearchBox = forwardRef<HTMLInputElement, Props>(function SearchBox({ value
           onChange={(e) => onChange(e.target.value)}
         />
         {showClear && (
-          <button type="button" className="s-x" aria-label="Clear" title="Clear (Esc)" onClick={onClear}>
+          <button type="button" className="s-x reach" aria-label="Clear" title="Clear (Esc)" onClick={onClear}>
             <Icon name="close" size={13} />
           </button>
         )}
       </form>
       {!docked && (
-      <button type="button" className={`cat-btn${categoryOpen ? ' on' : ''}`} aria-label="Category" title="Category" aria-expanded={categoryOpen} onClick={onCategory}>
+      <button type="button" className={`cat-btn reach${categoryOpen ? ' on' : ''}`} aria-label="Category" title="Category" aria-expanded={categoryOpen} onClick={onCategory}>
         <Icon name="grid" size={16} />
       </button>
       )}

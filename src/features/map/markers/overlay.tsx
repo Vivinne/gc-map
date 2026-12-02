@@ -11,18 +11,18 @@ import { MARK, PAPER } from '../../../shared/tokens';
 
 /* M8 markers and names: the SVG drawn over the map each frame (dots, number points, names, the open building's mark). */
 
-/** Height of one line of the box a name keeps clear (12 px names; a larger system text makes it taller) */
-const LABEL_BOX_H = 16;
-/** Height of one line of the open building's name box */
-const SEL_BOX_H = 20;
+/** Height of one line of the box a name keeps clear (12 px names; a larger system text makes it taller; tokens) */
+const LABEL_BOX_H = MARK.name.boxH;
+/** Height of one line of the open building's name box (tokens) */
+const SEL_BOX_H = MARK.name.openBoxH;
 /** Text baseline below the middle of its box, as a share of the text's height */
 const BASELINE = 0.25;
 /** Halo of the open building's mark (tokens MARK.open) */
 const SEL_HALO = MARK.open.halo;
-/** Space kept between a map name and the map's controls */
-const UI_GAP = 4;
-/** A finger's touch circle around each single marker on phones */
-const HIT_R = 20;
+/** Space kept between a map name and the map's controls (tokens) */
+const UI_GAP = MARK.name.uiGap;
+/** A finger's touch circle around each single marker on phones (tokens) */
+const HIT_R = MARK.hit;
 
 const size = (n: number) => (n > 1 ? pointRadius(n) : DOT_R);
 

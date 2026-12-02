@@ -29,6 +29,6 @@
    of links is 44 px per line, so links that wrap onto two lines do not reach over each other */
 @media (pointer: coarse) {
   .c-line:has(.c-who) { line-height: var(--hit); }
-  .c-who { position: relative; line-height: 1.6; }
-  .c-who::after { content: ''; position: absolute; inset: var(--hit-inset); }
+  /* its reach is ui's (class reach) */
+  .c-who { line-height: 1.6; }
 }

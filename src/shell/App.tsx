@@ -21,13 +21,11 @@ import { Panel } from '../layout';
 import { Rail, type RailPage } from '../features/rail';
 import { ResultList, NoResults } from '../features/list';
 import { SearchBox } from '../features/search';
-import { RAIL_W } from '../shared/tokens';
+import { RAIL_W, ZOOM_ROOM } from '../shared/tokens';
 import { dockKeyOf, pageOf } from './pages';
 
 /** How many rows the search preview lists while typing */
 const PREVIEW_MAX = 30;
-/** Width the zoom buttons take from the right edge (32 px buttons + 16 px inset) */
-const ZOOM_W = 48;
 
 /** Address and history at the start: what the page address names (reload or shared link) */
 const START = typeof window !== 'undefined' ? fromQuery(window.location.search) : { screen: EMPTY_SCREEN, view: null };
@@ -59,7 +57,7 @@ export default function App() {
   // Phone: results sent with the keyboard up are framed once it has gone (F5a)
   const keyboard = useKeyboardFraming(mapRef, inputRef);
   // The part of the map the search box, the open panel, the rail and the zoom buttons cover (L1)
-  const padding = useMapRoom(appRef, panelRef, mobile, { left: RAIL_W, right: ZOOM_W });
+  const padding = useMapRoom(appRef, panelRef, mobile, { left: RAIL_W, right: ZOOM_ROOM });
   const viewRef = useRef<View | null>(START.view);
   // Desktop content panel beside the rail: open or folded (L1)
   const dock = useDesktopPanel(!isEmptyScreen(START.screen) && !loadFolded(), !isEmptyScreen(top));
@@ -148,7 +146,7 @@ export default function App() {
   // × in the search box only while typing (the search preview is open): it clears the text, or closes the
   // empty preview. Every other screen closes with the × in its own top row
   const showClear = editing;
-  // The map gets callbacks that never change, each calling this render's own function (R8): typing in the search
+  // The map gets callbacks that never change, each calling this render's own function (2026-11-23 fix 8): typing in the search
   // box then does not redraw every marker, and a click still acts on the newest screen and typed text
   const live = useRef(ctx);
   live.current = ctx;

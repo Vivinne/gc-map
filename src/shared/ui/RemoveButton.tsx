@@ -8,7 +8,7 @@ import { Icon } from './Icons';
  */
 export default function RemoveButton({ label, onRemove }: { label: string; onRemove(): void }) {
   return (
-    <button type="button" className="rm-x" aria-label={`Remove ${label} from recent`} title="Remove from recent" onMouseDown={(e) => e.preventDefault()} onClick={onRemove}>
+    <button type="button" className="rm-x reach" aria-label={`Remove ${label} from recent`} title="Remove from recent" onMouseDown={(e) => e.preventDefault()} onClick={onRemove}>
       <Icon name="close" size={11} />
     </button>
   );

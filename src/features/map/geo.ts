@@ -31,7 +31,7 @@ export interface Pad {
 }
 
 /**
- * The map's free part for framing, kept at least `min` px each way (R4): on a very short or narrow map the
+ * The map's free part for framing, kept at least `min` px each way (2026-11-23 fix 4): on a very short or narrow map the
  * panels and margins could take more than the whole map, and the camera then got no valid place to go.
  * The margin `frame` shrinks first; if that is not enough, the parts the panels cover shrink in proportion.
  * Returns the panel padding (`p`) and the padding with the margin added (`f`).
@@ -75,7 +75,7 @@ export interface Group<T> {
  * Works on screen positions only, so a pan keeps the same groups and a zoom regroups them.
  * `size(n, items)` is the radius drawn for a group of n (the items let one marker be drawn larger, e.g. the open building).
  */
-export function groupOnScreen<T>(points: Placed<T>[], size: (n: number, items: T[]) => number, gap = 2): Group<T>[] {
+export function groupOnScreen<T>(points: Placed<T>[], size: (n: number, items: T[]) => number, gap: number = MARK.gap): Group<T>[] {
   let groups: Group<T>[] = points.map((p) => ({ items: [p.item], x: p.x, y: p.y }));
   for (let pass = 0; pass < 20; pass++) {
     let merged = false;

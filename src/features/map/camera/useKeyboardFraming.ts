@@ -13,7 +13,7 @@ const KEYBOARD_MIN = 80;
 
 /**
  * F5a camera, phone: results sent with the keyboard up are framed once, after the keyboard has gone and the page
- * keeps one height (R3; framing at each step of the keyboard closing made the map start again and again).
+ * keeps one height (2026-11-23 fix 3; framing at each step of the keyboard closing made the map start again and again).
  * `typingIn`: the text box being typed in (the page height is taken as full only while it is not focused).
  */
 export function useKeyboardFraming(map: RefObject<MapHandle | null>, typingIn: RefObject<HTMLElement | null>) {

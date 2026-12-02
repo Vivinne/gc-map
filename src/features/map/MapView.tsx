@@ -12,15 +12,14 @@ import ScaleBar, { scaleFor } from './extras/ScaleBar';
 import { EASE, EUROPE, MAX_ZOOM, cameraApi, type MapHandle, type Padding } from './camera/camera';
 import { flatView, type ViewLike } from './flatView';
 import { dropUnansweredWaits } from './workerReplies';
-import { renderOverlay, type Act, type Click, type GroupKeep } from './markers/overlay';
+import { renderOverlay, type Act, type Click } from './markers/overlay';
+import { nameRule, useMarkMemory } from './markers/rules';
 
 /* M8 map: the MapLibre map, its events, the scale bar, zoom buttons and the tile notice.
    Camera moves: map/camera.ts · markers and names: map/overlay.tsx · basemap style: map/style.ts */
 
 export type { MapHandle, Padding };
 
-/** With no search, every name shows when the scale bar reads this length (metres) or less; wider, only exam buildings */
-const NAME_SCALE = 100000;
 /** Farthest the map zooms out */
 const MIN_ZOOM = 0.8;
 /**
@@ -101,7 +100,7 @@ const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref) {
 
   const styleRef = useRef<(() => StyleSpecification) | null>(null);
   // A phone page left only a strip by its keyboard: the source line would sit under the search box, so it waits
-  // until the keyboard has gone (R6)
+  // until the keyboard has gone (2026-11-23 fix 6)
   const [noRoom, setNoRoom] = useState(false);
   useEffect(() => {
     const check = () => setNoRoom(compact && window.innerHeight < CREDIT_MIN_H);
@@ -221,7 +220,7 @@ const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref) {
       setPinHover('');
     });
     map.on('zoomend', () => {
-      groupKeep.current.zooming = false;
+      marks.zoomEnded();
       redraw();
     });
     // the overlay notes when the map moves and when it has stopped
@@ -292,20 +291,17 @@ const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref) {
   }, [map, noMap, start]);
   const shown: ViewLike | null = map ?? early?.view ?? null;
   const scale = shown ? scaleFor(shown.getCenter().lat, shown.getZoom()) : null;
-  // Markers show at every scale (with or without a search). With no search, a view wider than 100 km on the
-  // scale bar names only the buildings set in past TEST-ARCHED papers (and the open card's); every name shows
-  // from 100 km down.
-  const namesOn = searched || (!!scale && scale.metres <= NAME_SCALE);
-  const named = (b: Building) => namesOn || b.exams.length > 0 || b.id === selected?.id;
+  // Markers show at every scale (with or without a search); which of them carry a name is the markers' rule
+  const named = nameRule(searched, scale ? scale.metres : null, selected?.id);
   // Buildings drawn as markers at this moment (focus() checks whether the open one is merged)
-  /** Number point groups kept through a zoom (map/overlay.tsx GroupKeep) */
-  const groupKeep = useRef<GroupKeep>({ zooming: false, last: null, moving: false, names: null });
+  /** The marks' memory between frames (markers/rules.ts) */
+  const marks = useMarkMemory();
   // whether the map is moving (the overlay tells tests when it has stopped)
   const holdNames = () => {
-    groupKeep.current.moving = true;
+    marks.moving();
   };
   const releaseNames = () => {
-    groupKeep.current.moving = false;
+    marks.stopped();
     setFrame((f) => f + 1);
   };
   const markersShown = useRef<Building[]>([]);
@@ -371,7 +367,7 @@ const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref) {
   });
 
   const overlay = map && layer
-    ? renderOverlay({ map, layer, buildings, padding, selected, hot, seenIds, named, compact, act, onSelect, onGroup, keep: groupKeep.current })
+    ? renderOverlay({ map, layer, buildings, padding, selected, hot, seenIds, named, compact, act, onSelect, onGroup, keep: marks.keep })
     : early && earlyLayer.current && !noMap
       ? renderOverlay({ map: early.view, layer: earlyLayer.current, buildings, padding, selected, hot, seenIds, named, compact, act, onSelect, onGroup })
       : null;
@@ -424,7 +420,7 @@ const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref) {
   );
 });
 
-// Drawn again only when something it shows changes (R8: not on every letter typed in the search box);
+// Drawn again only when something it shows changes (2026-11-23 fix 8: not on every letter typed in the search box);
 // the fallback page counts only while the map is down
 export default memo(MapView, (a, b) =>
   (Object.keys(b) as (keyof Props)[]).every((k) => (k === 'fallback' ? !b.down || a.fallback === b.fallback : a[k] === b[k])),

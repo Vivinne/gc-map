@@ -15,9 +15,6 @@
 /* recent searches: a small grey × at the right end of each row takes it off the list (user, 2026-11-24) */
 .has-x { position: relative; }
 .has-x > .row { padding-right: var(--sz-40); }
-.rm-x { position: absolute; top: 50%; right: var(--sz-8); width: var(--sz-24); height: var(--sz-24); margin-top: calc(-1 * var(--sz-12)); display: grid; place-items: center; color: var(--g66); border-radius: var(--r-s); }
-@media (hover: hover) { .rm-x:hover { color: var(--ink); background: var(--g92); } }
-.rm-x:active { color: var(--ink); background: var(--g85); transform: translateY(var(--sz-1)); }
 .rows.recent + .rows { border-top: var(--sz-1) solid var(--rule); }
 .rows.recent + .recent-b { border-top: var(--sz-1) solid var(--rule); }
 /* recent buildings in the search preview: name with built span · city on the first line, architect · style below.
@@ -58,11 +55,9 @@
 .row:active, .c-head:active, .more-btn:active, .fold-btn:active { transform: translateY(var(--sz-1)); }
 
 /* touch screens: a finger reaches each control over 44 x 44 px (WCAG 2.5.5, Apple HIG; user, 2026-11-30). The delete
-   button looks the same; country headings, Other Possible Outcomes and the recent-search rows grow to 44 px, since they
+   button's reach is ui's (class reach); country headings, Other Possible Outcomes and the recent-search rows grow to 44 px, since they
    sit too close to each other to reach further unseen */
 @media (pointer: coarse) {
-  .rm-x { right: var(--sz-10); }
-  .rm-x::after { content: ''; position: absolute; inset: var(--hit-inset); }
   .row.text { height: var(--hit); }
   .c-head { min-height: var(--hit); align-items: flex-end; }
   .fold-btn { width: var(--hit); height: var(--hit); margin-right: 0; }

@@ -5,7 +5,7 @@ const DRAFT_KEY = 'gc-map:draft';
 
 /**
  * Text typed in the search box and not sent yet, kept for this tab so a reload keeps it (Q4); never in an address.
- * An emptied box is kept as empty (R5); null: no search box open, nothing to keep.
+ * An emptied box is kept as empty (2026-11-23 fix 5); null: no search box open, nothing to keep.
  */
 export function saveDraft(text: string | null): void {
   if (text !== null) sessionSet(DRAFT_KEY, text);

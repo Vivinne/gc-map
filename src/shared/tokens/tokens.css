@@ -91,6 +91,8 @@
   --sz-64: 64px;
   /* the longest scale bar (lib/scale.ts MAX_PX) */
   --sz-110: 110px;
+  /* longest scale bar (tokens.ts SCALE_MAX) */
+  --scale-max: 110px;
   --sz-640: 640px;
   --sz-999: 999px;
   /* touch screens: the smallest area a finger press reaches (tokens.ts TOUCH_TARGET) */

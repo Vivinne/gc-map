@@ -8,13 +8,13 @@ export function HeadBar({ canBack, onBack, onClose, title }: { canBack: boolean;
   return (
     <div className="h-bar">
       {canBack && (
-        <button type="button" className="h-ic" aria-label="Back" title="Back" onClick={onBack}>
+        <button type="button" className="h-ic reach" aria-label="Back" title="Back" onClick={onBack}>
           <Icon name="left" size={14} />
         </button>
       )}
       {title != null && <span className="h-title">{title}</span>}
       <span className="h-sp" />
-      <button type="button" className="h-ic" aria-label="Close" title="Close (Esc)" onClick={onClose}>
+      <button type="button" className="h-ic reach" aria-label="Close" title="Close (Esc)" onClick={onClose}>
         <Icon name="close" size={13} />
       </button>
     </div>

@@ -16,6 +16,8 @@ test('C2 tokens: the style modules write no lengths or colours of their own; mot
   }
   const { MOTION, PAPER } = await import('./index');
   const tokens = readFileSync(new URL('./tokens.css', import.meta.url), 'utf8');
+  const { SCALE_MAX } = await import('./index');
+  assert.match(tokens, new RegExp(`--scale-max: ${SCALE_MAX}px;`));
   for (const [k, css] of [['fast', '--t-fast'], ['mid', '--t-mid'], ['slow', '--t-slow'], ['leave', '--leave'], ['slide', '--t-slide']] as const) assert.match(tokens, new RegExp(`${css}: ${MOTION[k]}ms;`));
   assert.match(tokens, new RegExp(`--paper: ${PAPER};`));
 });
