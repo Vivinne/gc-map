@@ -210,9 +210,10 @@ export function renderOverlay({ map, layer, buildings, padding, selected, hot, s
   // The open building inside a number point: that number point is not drawn; the open building's own mark
   // stands alone and the other buildings of that point are left out until the map is zoomed in again
   const sp = selected ? proj(selected.lng, selected.lat) : null;
-  // The open building's name is placed first and always shows: right of its mark, else left, else under,
-  // else over; when every place is taken it still goes on the roomier side (over other markers, kept on the
-  // map). A long name takes two lines; only when the map is too narrow for the two lines does the second end in …
+  // The open building's name is placed first and always shows: right of its mark, else left, under, over, then
+  // the four corners; when every place is taken it goes where it covers the least of other markers and names
+  // (user, 2026-12-02), kept on the map. A long name takes two lines; only when the map is too narrow for the two
+  // lines does the second end in …
   if (sp && inView(sp.x, sp.y)) {
     taken.push([sp.x - SEL_HALO, sp.y - SEL_HALO, sp.x + SEL_HALO, sp.y + SEL_HALO]);
     const gap = SEL_HALO + 3;
@@ -222,15 +223,29 @@ export function renderOverlay({ map, layer, buildings, padding, selected, hot, s
     const { x, y } = sp;
     const left = padding.left + 4, right = W - padding.right - 4;
     let placed: { box: [number, number, number, number]; tx: number; anchor: 'start' | 'end' | 'middle' } | null = null;
-    for (const side of [1, -1, 2, -2] as const) {
+    /** How much of other markers and names a box covers (0: none) */
+    const covered = (box: [number, number, number, number]) =>
+      taken.reduce((a, t) => a + Math.max(0, Math.min(box[2], t[2]) - Math.max(box[0], t[0])) * Math.max(0, Math.min(box[3], t[3]) - Math.max(box[1], t[1])), 0);
+    let least: { cover: number; box: [number, number, number, number]; tx: number; anchor: 'start' | 'end' | 'middle' } | null = null;
+    // sides: [horizontal −1 left / 0 centred / 1 right, vertical −1 over / 0 level / 1 under]
+    const sides = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [1, 1], [-1, -1], [-1, 1]] as const;
+    for (const [sx, sy] of sides) {
       const { w, boxH } = size;
-      const x0 = side === 1 ? x + gap : side === -1 ? x - gap - w : x - w / 2;
-      const top = side === 2 ? y + SEL_HALO + 2 : side === -2 ? y - SEL_HALO - 2 - boxH : y - boxH / 2;
+      // a corner sits by the mark's halo, its near edge level with the mark's middle
+      const reach = sy === 0 ? gap : sx === 0 ? 0 : gap * 0.6;
+      const x0 = sx === 1 ? x + reach : sx === -1 ? x - reach - w : x - w / 2;
+      const top = sy === 0 ? y - boxH / 2 : sx === 0 ? (sy === 1 ? y + SEL_HALO + 2 : y - SEL_HALO - 2 - boxH) : sy === 1 ? y + gap * 0.6 : y - gap * 0.6 - boxH;
       const box: [number, number, number, number] = [x0, top, x0 + w, top + boxH];
-      if (box[0] < left || box[2] > right || box[1] < padding.top || box[3] > H - padding.bottom || taken.some((t) => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) continue;
-      placed = { box, tx: side === 1 ? box[0] : side === -1 ? box[2] : x, anchor: side === 1 ? 'start' : side === -1 ? 'end' : 'middle' };
-      break;
+      if (box[0] < left || box[2] > right || box[1] < padding.top || box[3] > H - padding.bottom) continue;
+      const spot = { box, tx: sx === 1 ? box[0] : sx === -1 ? box[2] : x, anchor: (sx === 1 ? 'start' : sx === -1 ? 'end' : 'middle') as 'start' | 'end' | 'middle' };
+      const cover = covered(box);
+      if (cover === 0) {
+        placed = spot;
+        break;
+      }
+      if (!least || cover < least.cover) least = { cover, ...spot };
     }
+    if (!placed && least) placed = least;
     if (!placed) {
       const toRight = right - (x + gap) >= x - gap - left;
       const room = Math.max(0, toRight ? right - (x + gap) : x - gap - left);
@@ -248,6 +263,8 @@ export function renderOverlay({ map, layer, buildings, padding, selected, hot, s
       placed = { box: [x0, y - boxH / 2, x0 + w, y + boxH / 2], tx: toRight ? x0 : x0 + w, anchor: toRight ? 'start' : 'end' };
     }
     taken.push(placed.box);
+    // no other name right beside the open mark, where it would read as the open building's name (user, 2026-12-02)
+    taken.push([x - gap - 40, y - size.boxH / 2, x + gap + 40, y + size.boxH / 2]);
     labels.push(
       <g key="sel-label" className="mk name" {...act(selected!.id, () => onSelect(selected!.id))}>
         <rect className="name-hit" x={placed.box[0] - 2} y={placed.box[1]} width={placed.box[2] - placed.box[0] + 4} height={size.boxH} />
