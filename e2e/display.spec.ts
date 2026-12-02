@@ -84,6 +84,13 @@ function watch() {
   };
   const seen: [number, Set<string>][] = [];
   let dip: { at: number; keys: Set<string> } | null = null;
+  // one camera move at a time (2026-12-02): a press, a key or a new page size starts afresh, so two steps in a row
+  // (a card zooming in, then \uff1c zooming out) or a keyboard shrinking the page are not taken for marks that left
+  const restart = () => {
+    seen.length = 0;
+    dip = null;
+  };
+  for (const e of ['pointerdown', 'keydown', 'resize']) addEventListener(e, restart, { capture: true });
   requestAnimationFrame(tick);
   new PerformanceObserver((l) => { for (const e of l.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) if (!e.hadRecentInput) w.__shift += e.value; }).observe({ type: 'layout-shift', buffered: true });
 }
@@ -271,9 +278,6 @@ test('display: map names never overlap and rarely blink (T11-1, 2026-12-01)', as
 // T11-3 (fixed 2026-11-30, user): some long camera moves (for example \uff1c from a card back to a number point's list)
 // swung the buildings off the screen and back (the old version too). Long moves now take the fly path.
 test('display: a camera move keeps the buildings in sight (T11-3, fixed 2026-11-30)', async ({ page, isMobile }) => {
-  // since number points regroup during every zoom (2026-12-01) this count gives false alarms (buildings merging, the
-  // keyboard resizing the page); checked by looking at the frames instead, until the check is reworked: not in the deploy run
-  test.skip(!!process.env.CI, 'false alarms since number points regroup during zooms');
   test.setTimeout(240_000);
   expect(await sweep(page, isMobile, VIEW_LEAVES)).toEqual([]);
 });
