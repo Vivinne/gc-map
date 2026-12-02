@@ -14,15 +14,10 @@ const HALO_CLEAR = 32;
 
 export const MAP_MS = MOTION.slow;
 export const EASE = (t: number) => 1 - (1 - t) ** 4;
-/**
- * Long camera moves (a jump of several zoom levels: card focus, ＜, framing results) take longer and end softly,
- * so the eye can follow where the map goes; they start at once (user, 2026-12-02: the soft start left the map
- * still for about a quarter of a second after a press, as if it reacted late). Short moves keep the panel timing.
- */
-const EASE_LONG = (t: number) => 1 - (1 - t) ** 3;
+/** Long camera moves (a jump of several zoom levels: card focus, ＜, framing results) take longer; their curve is set in glide. Short moves keep the panel timing. */
 const LONG_FROM = 1.5;
 export const camMs = (dz: number) => Math.min(1600, MAP_MS + 150 * Math.abs(dz));
-const camEase = (dz: number) => (Math.abs(dz) >= LONG_FROM ? EASE_LONG : EASE);
+const camEase = (_dz: number) => EASE;
 /**
  * A camera move (T11-3, user 2026-11-30). A long one (zoom change of LONG_FROM or more) zooms and moves at the
  * same time along MapLibre's fly path, which keeps both where it starts and where it ends in sight; a plain ease
@@ -33,7 +28,10 @@ export function glide(map: MlMap, o: { center: [number, number]; zoom: number; o
   const from = map.getZoom();
   // the flight never draws back further out than where it starts or ends (minZoom), so number points do not merge
   // and split again on the way (they regroup as the map zooms, user 2026-12-01)
-  if (Math.abs(from - o.zoom) >= LONG_FROM && o.duration > 0) map.flyTo({ ...o, minZoom: Math.min(from, o.zoom), essential: false });
+  // its curve is MapLibre's standard ease (starts gently but at once, slows into place; user, 2026-12-02: the map
+  // should look natural, neither late nor abrupt); its length grows with the zoom change (camMs). MapLibre's own
+  // fly length (speed 1.2) took 3 to 4.5 s for a jump across Europe, too slow for a press
+  if (Math.abs(from - o.zoom) >= LONG_FROM && o.duration > 0) map.flyTo({ center: o.center, zoom: o.zoom, ...(o.offset ? { offset: o.offset } : {}), duration: o.duration, minZoom: Math.min(from, o.zoom), essential: false });
   else map.easeTo(o);
 }
 export const EUROPE: [[number, number], [number, number]] = [[-9.5, 36.5], [24.5, 57.5]];
